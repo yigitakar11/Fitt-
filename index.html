@@ -1,0 +1,398 @@
+﻿<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fitté · Günlük Özet</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2ea;color:#193c32;--card:#fffef9;--ink:#173c31;--accent:#d5edaa;--sub:#65746a;transition:background .35s,color .35s;font:16px system-ui}body.fit{background:#171d29;color:#f4f2ec;--ink:#f4f2ec;--card:#252d3b;--accent:#cfcbff;--sub:#afb6c8}header,main{max-width:660px;margin:auto;padding:22px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #8883}strong{letter-spacing:5px;font-size:19px}main{padding-bottom:130px;animation:rise .32s}@keyframes rise{from{opacity:.3;transform:translateY(8px)}}h1,h2,b{font:normal 40px Georgia;letter-spacing:-1.5px;margin:12px 0}h2{font-size:27px;letter-spacing:-.7px}b{font-size:34px}small,label,p{color:var(--sub);font-size:14px;line-height:1.55}small{display:block}em{font:600 11px system-ui;letter-spacing:2px;text-transform:none}section,article{background:var(--card);border-radius:23px;padding:19px;margin:12px 0;overflow-wrap:anywhere}article{background:#173c31;color:white;position:relative;overflow:hidden;padding:25px}article:after{content:'';position:absolute;width:230px;height:230px;right:-72px;top:-115px;border:1px solid #d5edaa55;border-radius:50%;box-shadow:0 0 0 14px #ffffff0a,0 0 0 30px #ffffff09,0 0 0 48px #ffffff08,0 0 0 69px #ffffff07;pointer-events:none}article small{color:#d6e4d7}article b{font-size:47px;color:#d5edaa}button,input,select{font:inherit;border:0;border-radius:14px;padding:13px;background:var(--card);color:inherit;min-width:0}button{cursor:pointer;font-weight:600;font-size:14px}button:active{transform:scale(.97)}.primary{background:var(--accent);color:#162d29;width:100%;margin-top:10px;padding:17px}.soft{background:#8882}input,select{display:block;width:100%;border:1px solid #8885;margin:5px 0 13px;color:var(--ink)}label,.grow{flex:1;min-width:0}.choice{display:block;text-align:left;width:100%;padding:22px;margin:10px 0;font-size:17px}.choice:after{content:'↗';float:right}nav{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:min(90%,420px);background:#0d191b;padding:6px;border-radius:40px;box-shadow:0 8px 30px #10181833;touch-action:pan-y}nav:before{content:'';position:absolute;background:var(--accent);inset:6px 50% 6px 6px;border-radius:40px;transition:transform .32s}.fit nav:before{transform:translateX(100%)}nav button{flex:1;position:relative;background:none;color:#ddd;padding:15px}nav .active{color:#132923}i{display:block;height:5px;background:#ffffff30;border-radius:10px;margin:10px 0;overflow:hidden}i span{display:block;height:100%;background:#d5edaa}hr{border:0;border-top:1px solid #8883;margin:15px 0}dialog{width:min(94%,480px);border:0;background:var(--card);color:inherit;border-radius:25px;padding:22px}dialog::backdrop{background:#101b2288;backdrop-filter:blur(4px)}.fit input{color-scheme:dark}.timer{font:38px monospace}summary{cursor:pointer}button:disabled{opacity:.45}
+strong{font:italic 800 30px Georgia;letter-spacing:-1.6px}
+.intro{
+ --card:#142822;--ink:#fffdf5;--sub:#bacbc4;--accent:#e0f696;
+ color:var(--ink);color-scheme:dark;min-height:100vh;
+ background:radial-gradient(ellipse at 85% 0%,#345e48 0%,transparent 50%),linear-gradient(140deg,#102821,#080f10 78%);
+ background-attachment:fixed
+}
+.intro header{position:relative;border-color:#ffffff25;padding-block:16px}
+.intro header:after{content:'';position:absolute;bottom:-1px;left:0;height:2px;background:var(--accent);width:33.33%}
+.step2 header:after{width:66.67%}.step3 header:after{width:100%}
+.intro strong,.intro em{color:var(--accent)}
+.intro main{padding-bottom:32px}
+.intro h1{font:750 clamp(34px,6vw,49px)/1.08 system-ui;letter-spacing:-1.8px}
+.intro p{margin:10px 0 20px}
+.intro label{font-weight:650;color:#e4eee6}
+.intro section,.intro .choice,.intro article{border:1px solid #c8e7c72b;box-shadow:0 16px 45px #0003;background:#152923e8}
+.intro input,.intro select{background:#091916;border-color:#aaccbb38}
+.intro :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.intro .primary{font-weight:750;background:linear-gradient(108deg,#ebffab,#bce890);box-shadow:0 6px 24px #acff6117;margin-bottom:10px}
+.intro section .primary{margin-bottom:0}
+.intro .choice{display:flex;align-items:center;gap:14px;min-height:100px;margin:17px 0;border-radius:21px;font-weight:700;padding:18px}
+.intro .choice:before,.intro .choice:after{color:var(--accent);font-size:23px;flex:none}
+.intro .choice:before{content:'↑';background:#cafa9c16;border-radius:50%;width:42px;line-height:42px;text-align:center}
+.intro .choice:nth-of-type(2):before{content:'↓'}
+.intro .choice:nth-of-type(3):before{content:'≈'}
+.intro .choice:after{content:'›';margin-left:auto}
+.intro .choice:hover{border-color:var(--accent);background:#234136}
+.intro article{padding:30px 20px;background:linear-gradient(120deg,#204f3a,#102d29);font-weight:650}
+.intro article b{display:inline-block;font:750 clamp(48px,10vw,72px) system-ui;color:var(--accent);letter-spacing:-3px}
+.intro article hr{border-color:#ffffff40}
+@media(max-width:400px){.intro main{padding:18px 14px}.intro .choice{font-size:16px;gap:10px;padding:14px}}
+.thumb{display:inline-block;width:44px;height:44px;border-radius:14px;background:url('besinler.png') 0 0/600% 600%;flex:none}
+#results{max-height:clamp(125px,26dvh,240px);overflow:auto;overscroll-behavior:contain}
+#results button,#chosen{display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:8px}
+#results button[aria-pressed=true]{background:#dfefd2}
+#results button:hover{box-shadow:inset 0 0 0 1px #699579}
+#results small{font-weight:400;font-size:12px}
+#chosen{margin:12px 0;border-top:1px solid #8884;padding-top:14px}
+#chosen strong{font:700 16px system-ui;letter-spacing:0}
+#calc{padding:14px;border-radius:15px;background:#173c31;color:white;margin:8px 0;font-size:14px}
+#calc b{font:700 18px system-ui;letter-spacing:0;color:#d5edaa}
+#calc .row{font-size:12px;margin-top:8px;flex-wrap:wrap}
+dialog{max-height:94dvh}
+@media(max-width:450px){dialog{padding:15px}main{padding-inline:14px}main h1{font-size:32px}section{padding:14px}}
+[hidden]{display:none!important}
+#group{margin-top:0;padding:9px;background:#e9efe6}
+.welcome header,.welcome nav{display:none}
+.welcome{background:radial-gradient(ellipse at 76% 22%,#36604b,transparent 56%),linear-gradient(145deg,#17372c,#081612 76%);color:#f8f7e8}
+.welcome main{display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100svh;padding:30px 20px max(7vh,32px);transition:opacity .3s,transform .3s;position:relative;isolation:isolate}
+.welcome .hero{position:relative;margin:auto;text-align:center;width:100%}
+.hero:before{content:'';position:absolute;z-index:-1;left:50%;top:46%;width:80%;aspect-ratio:1;border:1px solid #d8ff9826;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 18px #d8ff9808,0 0 0 40px #d8ff9806,0 0 0 65px #d8ff9804}
+.welcome{overflow-x:hidden}
+.hero h1{font:italic 700 min(35vw,194px)/1.08 Georgia,serif;letter-spacing:-.085em;padding-right:.09em;color:#e2f8ac;text-shadow:0 14px 50px #071b14aa}
+.hero p{font-size:clamp(15px,3vw,20px);color:#f6f7ed;letter-spacing:.015em}
+.welcome .primary{max-width:380px;border-radius:40px;background:#e2f8ac;font-size:18px;position:relative}
+.welcome button span{position:absolute;right:24px}
+.leaving main{opacity:0;transform:translateY(-16px)}
+@media(prefers-reduced-motion:reduce){main,.welcome main{transition:none;animation:none}}
+.account header:after{display:none}
+#profile button{max-width:54vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.person{display:flex;align-items:center;gap:18px;margin:20px 0}
+.person h1{overflow-wrap:anywhere;min-width:0}
+#portrait{display:grid;place-items:center;background:linear-gradient(145deg,#ebffac,#81bf94);border-radius:50%;width:88px;height:88px;flex:none;font-size:48px;box-shadow:0 0 0 5px #dffda41a}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:20px 12px;font-size:17px;font-weight:600}
+.stats small{font-weight:400;margin-bottom:4px}
+.account article .stats{font-size:clamp(19px,4vw,27px);color:var(--accent)}
+.editRow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.editRow .primary{width:auto;margin:0;padding:14px 23px}
+.icons{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:6px;margin:10px 0 22px}
+.icons label{position:relative;cursor:pointer}
+.icons input{position:absolute;opacity:0;width:1px;height:1px}
+.icons span{display:grid;place-items:center;font-size:27px;background:#ffffff0d;border-radius:14px;height:48px}
+.icons input:checked+span{background:#d9f392}
+.icons input:focus-visible+span{outline:2px solid white}
+.four.step3 header:after{width:75%}.four.step4 header:after{width:100%}
+#planError,#pace{color:var(--accent)}
+</style>
+<header><strong>Fitté</strong><div id="profile"></div></header><main id="app"></main><dialog id="modal"></dialog><nav id="tabs"></nav>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),modal=$('modal'),tabs=$('tabs'),key='forma1',s=JSON.parse(localStorage.getItem(key)||'null')||{logs:{},days:[]},goals=['Kilo/Hacim Kazanımı','Kilo Verme/Yağ Yakımı','Kilo Koruma/Fit Görünüm'],macro=['Protein','Karb.','Yağ'],meals=['Kahvaltı','Ara Öğün · Sabah','Öğle Yemeği','Ara Öğün · İkindi','Akşam Yemeği']
+const foods=[
+['Yumurta (haşlanmış)',155,13,1,11],['Yulaf ezmesi',379,13,68,7],['Beyaz peynir',265,14,4,21],['Tam buğday ekmeği',247,13,41,4],['Zeytin',145,1,4,15],['Yoğurt',61,3.5,4.7,3.3],['Süt (tam yağlı)',61,3.2,4.8,3.3],['Muz',89,1.1,23,.3],['Elma',52,.3,14,.2],['Badem',579,21,22,50],['Ceviz',654,15,14,65],['Tavuk göğsü (pişmiş)',165,31,0,3.6],['Pirinç (haşlanmış)',130,2.7,28,.3],['Bulgur (pişmiş)',83,3,19,.2],['Makarna (haşlanmış)',158,6,31,1],['Dana eti (pişmiş)',250,26,0,15],['Somon (pişmiş)',206,22,0,12],['Mercimek (haşlanmış)',116,9,20,.4],['Nohut (haşlanmış)',164,9,27,2.6],['Domates',18,.9,4,.2],['Salatalık',15,.7,4,.1],['Patates (haşlanmış)',87,2,20,.1],['Zeytinyağı',884,0,0,100],['Avokado',160,2,9,15],['Brokoli (pişmiş)',35,2.4,7,.4],
+['Hindi füme',92,18,2,1],['Protein bar (çikolatalı)',380,32,36,12],['Protein tozu (whey)',400,80,8,5.3],
+['Fıstık ezmesi',588,25,20,50],['Lor peyniri',98,11,3.4,4.3],['Ton balığı (suda)',116,25.5,0,.8],
+['Çilek',32,.7,7.7,.3],['Yaban mersini',57,.7,14.5,.3],['Chia tohumu',486,16.5,42,31],
+['Bal',304,.3,82,0],['Bitter çikolata',598,7.8,46,43]]
+// Yaklaşık silme yemek kaşığı ağırlıkları, katılar için doğranmış halde.
+const spoon=[9,5.6,9,3,8,15,15.5,14,8,9,7,9,10,11,9,10,10,12,10,11,8,10,13.5,14,6,9,10,7,16.9,14,10,10,9,12,21,11]
+const fmt=n=>Number(n.toFixed(2)).toLocaleString('tr-TR')
+function piece(id){
+ const known={0:[50,'yumurta'],2:[30,'dilim'],3:[30,'dilim'],4:[4,'zeytin'],7:[118,'muz'],8:[180,'elma'],9:[1.2,'badem'],10:[4,'ceviz içi'],19:[120,'domates'],20:[100,'salatalık'],21:[150,'patates'],23:[140,'avokado içi'],25:[15,'dilim'],26:[50,'bar'],27:[30,'ölçek'],31:[12,'çilek'],32:[2,'yaban mersini'],35:[5,'kare'],61:[60,'havuç'],62:[180,'kabak'],63:[200,'patlıcan'],65:[100,'biber'],66:[18,'mantar'],67:[110,'soğan']}
+ return known[pics[id]]||[100,'porsiyon']
+}
+const portion=(id,q,unit,w)=>Number((q*(unit==='spoon'?spoon[id]:unit==='piece'?Number(w):1)).toFixed(2))
+const pics=foods.map((_,i)=>i),groups=foods.map(()=>0)
+;[[11,15,25],[16,30],[17,18],[1,3,12,13,14],[19,20,21,24]].forEach((ids,g)=>ids.forEach(i=>groups[i]=g+1))
+// 100 g yenebilir kısım için yaklaşık kcal, protein, karbonhidrat, yağ ve kaşık başına gram.
+function addVariant(pic,g,name,values){
+ const [k,p,c,f,w]=values
+ foods.push([name,k,p,c,f]);spoon.push(w);pics.push(pic);groups.push(g)
+}
+function pair(pic,g,name,raw,cooked){
+ const dry=(g===3&&pic!==52)||g===4
+ addVariant(pic,g,name+(dry?' (kuru)':' (çiğ)'),raw)
+ if(cooked)addVariant(pic,g,name+(g===3||g===4?' (haşlanmış)':' (pişmiş)'),cooked)
+}
+pair(11,1,'Tavuk göğsü',[120,22.5,0,2.6,10])
+pair(15,1,'Dana eti',[187,19,0,12,10])
+pair(36,1,'Tavuk but (derisiz)',[121,19.7,0,4.1,10],[179,25,0,8,9])
+pair(37,1,'Tavuk baget',[161,18,0,9,10],[216,27,0,11,9])
+pair(38,1,'Tavuk kanat',[191,17.5,0,13,10],[254,24,0,17,9])
+pair(39,1,'Hindi göğsü',[114,24,0,1.5,10],[147,30,0,2,9])
+pair(40,1,'Dana kıyma (%10 yağlı)',[176,20,0,10,14],[230,28,0,12,10])
+pair(41,1,'Kuzu pirzola',[232,18,0,18,10],[294,25,0,21,9])
+pair(16,2,'Somon',[208,20,0,13,10])
+pair(42,2,'Levrek',[97,18,0,2,10],[124,24,0,2.6,9])
+pair(43,2,'Hamsi',[131,20,0,4.8,10],[160,25,0,6,9])
+pair(44,2,'Alabalık',[148,20.5,0,6.5,10],[168,24,0,7.4,9])
+pair(45,2,'Karides',[85,20,0,.5,10],[99,24,.2,.3,9])
+pair(46,2,'Ton balığı fileto',[109,24,0,.5,10],[130,29,0,.6,9])
+pair(47,2,'Sardalya',[185,21,0,10,10],[208,25,0,12,9])
+foods[17][0]='Yeşil mercimek (haşlanmış)'
+pair(17,3,'Yeşil mercimek',[352,25,63,1,12])
+pair(18,3,'Nohut',[364,19,61,6,12])
+pair(48,3,'Kırmızı mercimek',[358,24,63,2,12],[116,9,20,.4,12])
+pair(49,3,'Kuru fasulye',[333,23,60,.9,12],[139,10,25,.4,11])
+pair(50,3,'Barbunya',[335,23,60,1.2,12],[136,9,25,.5,11])
+pair(51,3,'Börülce',[336,24,60,1.3,12],[116,8,21,.5,11])
+pair(52,3,'Bezelye',[81,5,14,.4,10],[84,5,16,.2,10])
+pair(53,3,'Maş fasulyesi',[347,24,63,1.2,12],[105,7,19,.4,12])
+pair(12,4,'Pirinç',[365,7,80,.7,12])
+pair(13,4,'Bulgur',[342,12,76,1.3,9])
+pair(14,4,'Makarna',[371,13,75,1.5,7])
+pair(54,4,'Esmer pirinç',[370,8,77,3,12],[123,2.7,26,1,12])
+pair(55,4,'Basmati pirinç',[355,8,78,.6,12],[121,3.5,25,.4,10])
+pair(56,4,'Tam buğday makarna',[352,14,73,3,7],[149,6,30,1.7,9])
+pair(57,4,'Arpa şehriye',[360,12,73,1.5,11],[150,5,30,1,10])
+pair(58,4,'Kinoa',[368,14,64,6,11],[120,4.4,21,1.9,12])
+pair(59,4,'Kuskus',[376,13,77,.6,11],[112,3.8,23,.2,10])
+addVariant(12,4,'Pirinç pilavı (yağlı, pişmiş)',[166,2.6,27,5,11])
+addVariant(13,4,'Bulgur pilavı (yağlı, pişmiş)',[123,3,18,4.5,12])
+pair(21,5,'Patates',[77,2,17,.1,10])
+pair(24,5,'Brokoli',[34,2.8,7,.4,5])
+pair(60,5,'Ispanak',[23,2.9,3.6,.4,2],[23,3,3.8,.3,11])
+pair(61,5,'Havuç',[41,.9,10,.2,8],[35,.8,8,.2,10])
+pair(62,5,'Kabak',[17,1.2,3,.3,8],[15,1,2.7,.4,11])
+pair(63,5,'Patlıcan',[25,1,6,.2,6],[35,.8,9,.2,10])
+pair(64,5,'Karnabahar',[25,2,5,.3,6],[23,1.8,4,.5,8])
+pair(65,5,'Kapya biber',[31,1,6,.3,9],[28,.9,6,.2,10])
+pair(66,5,'Mantar',[22,3,3,.3,5],[28,3.6,5,.5,10])
+pair(67,5,'Soğan',[40,1,9,.1,10],[44,1.4,10,.2,13])
+pair(68,5,'Taze fasulye',[31,1.8,7,.2,7],[35,1.9,8,.3,9])
+pair(69,5,'Beyaz lahana',[25,1.3,6,.1,5],[23,1.3,5,.1,10])
+pair(70,5,'Mısır',[86,3,19,1.4,10],[96,3.4,21,1.5,11])
+pair(71,5,'Marul',[15,1.4,3,.2,3])
+function thumb(id){
+ const n=pics[id]
+ return '<span class="thumb" aria-hidden="true" style="background-image:url('+(n>=36?'ana-besinler':'besinler')+'.png);background-position:'+n%6*20+'% '+Math.floor(n%36/6)*20+'%"></span>'
+}
+const normalizeFood=t=>t.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i').trim()
+
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),round=Math.round,pad=n=>String(n).padStart(2,'0'),date=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>date(new Date()),btn=(t,a,c='soft')=>'<button type="button" class="'+c+'" onclick="'+a+'">'+t+'</button>',row=(...x)=>'<div class="row">'+x.join('')+'</div>',field=(t,n,v='',attrs='type="text" maxlength="45" pattern=".*\\S.*"')=>'<label>'+t+'<input required name="'+n+'" value="'+esc(v)+'" '+attrs+'></label>',num=(a,b,c=1)=>'type="number" min="'+a+'" max="'+b+'" step="'+c+'"',submit=t=>'<button class="primary">'+t+'</button>'
+let fit=false,day=null,when=today(),draft,meal
+function save(next=render){try{if(s.p&&s.joined)syncJournal();localStorage.setItem(key,JSON.stringify(s))}catch{alert('Kayıt yapılamadı. Tarayıcı depolamasını kontrol et.');return}next()}
+function page(html){app.innerHTML=html;window.scrollTo(0,0)}
+function profileFields(p){return field('Adın','person',p.person)+row(field('Yaş','age',p.age,num(19,78)),'<label>Cinsiyet<select required name="sex"><option value="">Seç</option><option '+(p.sex=='Kadın'?'selected':'')+'>Kadın</option><option '+(p.sex=='Erkek'?'selected':'')+'>Erkek</option></select></label>')+row(field('Boy (cm)','height',p.height,num(120,240,.1)),field('Kilo (kg)','weight',p.weight,num(35,300,.1)))+field('Haftalık Antrenman Sayısı','freq',p.freq,num(0,21))}
+const avatars=['🦁','🐯','🐺','🦊','🐼','🐨','🐸','🦉','🦋','🦅','🐬','🐱','💪','🏋️','🏃','🚴']
+const avatar=p=>avatars[p.icon]||avatars[0]
+function firstDay(){
+ const dates=Object.keys(s.logs).filter(k=>s.logs[k].length)
+ for(const d of s.days)for(const h of d.history)dates.push(date(new Date(h.start)))
+ if(s.run)dates.push(date(new Date(s.run.start)))
+ return [...dates,today()].sort()[0]
+}
+function membershipDays(){
+ return Math.max(1,1+Math.round((Date.parse(today())-Date.parse(s.joined))/86400000))
+}
+function profilePage(edit=false){
+ const p=s.p
+ document.body.className='intro account'
+ tabs.style.display='none'
+ $('profile').innerHTML=btn(edit?'Vazgeç':'← Geri',edit?'profilePage()':'render()')
+ const info=(name,value)=>'<div><small>'+name+'</small>'+esc(value)+'</div>'
+ const details=info('Yaş',p.age)+info('Cinsiyet',p.sex)+info('Boy',p.height+' cm')+info('Kilo',p.weight+' kg')+info('Haftalık Antrenman',p.freq+' kez')+info('Hedef',goals[p.goal])+(p.change?info('Kilo ve Süre',fmt(+p.change)+' kg · '+p.weeks+' hafta')+info('Hedef Kilo',fmt(p.endWeight)+' kg'):'')
+ const icons=avatars.map((v,i)=>'<label><input type="radio" name="icon" value="'+i+'" '+(i===Number(p.icon??0)?'checked':'')+'><span>'+v+'</span></label>').join('')
+ page('<em>'+(edit?'Profili Düzenle':'Profilim')+'</em><div class="person"><div id="portrait">'+avatar(p)+'</div><h1>'+esc(p.person)+'</h1></div>'+
+ (edit?'<form id="editProfile"><section><label>Profil Fotoğrafı</label><div class="icons">'+icons+'</div>'+profileFields(p)+'<label>Hedef<select name="goal">'+goals.map((g,i)=>'<option value="'+i+'" '+(i===+p.goal?'selected':'')+'>'+g+'</option>').join('')+'</select></label><div id="planEdit">'+planFields(p,p.goal)+'</div><p role="alert" id="planError"></p>'+submit('Değişiklikleri Kaydet')+'</section></form>':
+ '<article><div class="stats">'+info('Fitté ile',membershipDays()+' gün')+info('Günlük Kalori İhtiyacı',p.target[0]+' kcal')+'</div><hr>'+row(...macro.map((m,i)=>info(m,p.target[i+1]+' g')))+'</article><section><div class="stats">'+details+'</div><hr><div class="editRow"><small>'+(s.estimated?'Tahmini Başlangıç':'Başlangıç')+'<br>'+s.joined.split('-').reverse().join('.')+'</small>'+btn('✎ Düzenle','profilePage(true)','primary')+'</div></section>'))
+ if(!edit)return
+ const form=$('editProfile')
+ form.onchange=e=>{if(e.target.name==='goal'){$('planEdit').innerHTML=planFields(p,e.target.value);$('planError').textContent=''}if(e.target.name==='icon')$('portrait').textContent=avatars[e.target.value]}
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const updated=Object.fromEntries(new FormData(form))
+  const error=calculate(updated,Number(updated.goal))
+  if(error){$('planError').textContent=error;return}
+  s.p=updated
+  save(profilePage)
+ }
+}
+function stage(n,total=3){
+ document.body.className='intro step'+n+(total===4?' four':'')
+ tabs.style.display='none'
+ $('profile').innerHTML=row('<em>0'+n+' / 0'+total+'</em>',s.p?btn('Vazgeç','render()'):'')
+}
+function setup(back=false){if(!back)draft={...s.p};stage(1)
+page('<em>Kişisel Profil</em><h1>Senin Ritmin.</h1><p>Günlük enerji ve makro hedeflerini birlikte belirleyelim.</p><form id="intro"><section>'+profileFields(draft)+submit('İlerle / Hedef Belirle  →')+'</section></form><small>19–78 yaş için yaklaşık hesaplama. Verilerin yalnızca bu tarayıcıda saklanır.</small>')
+$('intro').onsubmit=e=>{e.preventDefault();draft=Object.fromEntries(new FormData(e.target));choose()}}
+function choose(){stage(2);page('<em>Hedef Seçimi</em><h1>Hedefin Ne?</h1>'+goals.map((g,i)=>btn(g,'plan('+i+')','choice')).join('')+btn('← Profil','setup(true)'))}
+function planFields(p,i){
+ if(+i===2)return ''
+ return row(field(+i===0?'Alınacak Kilo Hedefi (kg)':'Verilecek Kilo Hedefi (kg)','change',p.change??'',num(.1,200,.1)),field('Süre (hafta)','weeks',p.weeks??'',num(1,520)))+'<small>Mevcut kilondan başlayarak hesaplanır. Hamilelik ve emzirme döneminde kullanma.</small>'
+}
+function plan(i){
+ if(i===2)return preview(i)
+ stage(3,4)
+ page('<em>'+goals[i]+'</em><h1>Hedefini Planla</h1><p>Şu an '+fmt(+draft.weight)+' kg · Ne kadar sürede kaç kilo '+(i?'vermek':'almak')+' istiyorsun?</p><form id="plan"><section>'+planFields(draft,i)+'<p id="pace" aria-live="polite"></p>'+submit('Planımı Hesapla →')+'</section></form>'+btn('← Hedefler','choose()'))
+ const form=$('plan')
+ function check(){
+  let p={...draft,...Object.fromEntries(new FormData(form))}
+  let error=calculate(p,i)
+  $('pace').textContent=error||summary(p)
+  return error?null:p
+ }
+ form.oninput=check
+ form.onsubmit=e=>{e.preventDefault();let p=check();if(p){draft=p;preview(i)}}
+ if(draft.change)check()
+}
+function summary(p){
+ return fmt(+p.change)+' kg · '+p.weeks+' hafta · '+fmt(p.change/p.weeks)+' kg/hafta · Hedef '+fmt(p.endWeight)+' kg'
+}
+function calculate(p,i){
+ const f=+p.freq,rest=10*p.weight+6.25*p.height-5*p.age+(p.sex==='Kadın'?-161:5)
+ const base=round(rest*(f===0?1.2:f<=2?1.375:f<=4?1.55:1.725))
+ let delta=0
+ if(i!==2){
+  const kg=+p.change,weeks=+p.weeks,sign=i===0?1:-1
+  if(!(kg>0&&Number.isInteger(weeks)&&weeks>0))return 'Kilo miktarını ve hafta sayısını gir.'
+  p.endWeight=+p.weight+sign*kg
+  if(i===1&&p.endWeight/(p.height/100)**2<18.5)return 'Hedef Kilo düşük BKİ aralığında. Hedefini bir sağlık uzmanıyla değerlendir.'
+  const limit=i===1?Math.min(750,base-Math.max(1200,Math.ceil(rest))):750
+  if(limit<=0)return 'Bu bilgilerle otomatik plan oluşturulamıyor. Bir diyetisyene danış.'
+  const minWeeks=Math.ceil(kg*7700/(7*limit))
+  if(weeks<minWeeks)return 'Bu hedef için en az '+minWeeks+' hafta seç veya kilo miktarını azalt. Günlük değişim sınırı '+limit+' kcal.'
+  delta=sign*round(kg*7700/(weeks*7))
+  if(!delta)return 'Bu değişim hesaplanamayacak kadar küçük. Süreyi kontrol et.'
+ }else{delete p.endWeight;delete p.change;delete p.weeks}
+ const k=base+delta
+ p.goal=i;p.base=base;p.delta=delta;p.target=[k,round(k*.25/4),round(k*.45/4),round(k*.30/9)]
+}
+function preview(i){
+ const error=calculate(draft,i)
+ if(error)return alert(error)
+ let p=draft,k=p.target[0]
+ stage(i===2?3:4,i===2?3:4)
+ page('<em>Beslenme Planı</em><h1>Günlük Hedefin</h1><article>'+goals[i]+'<br><b>'+k+'</b> kcal<hr>'+row(...macro.map((m,j)=>'<div><small>'+m+'</small>'+p.target[j+1]+' g</div>'))+'</article>'+
+ (i===2?'':'<section>'+summary(p)+'<hr>Koruma İhtiyacı '+p.base+' kcal/gün<br>Günlük '+(i?'Açık ':'Fazla ')+Math.abs(p.delta)+' kcal</section>')+
+ '<p>Mifflin–St Jeor ve aktivite düzeyine göre tahmini hesaplama. Tıbbi öneri değildir.</p>'+btn('Kaydet ve Öğünleri Belirle','s.p=draft;s.joined??=today();fit=false;day=null;when=today();save()','primary')+btn('← Geri',i===2?'choose()':'plan('+i+')'))
+}
+function switchTab(f){fit=f;day=null;render()}
+let startX
+tabs.onpointerdown=e=>{startX=e.clientX;tabs.setPointerCapture(e.pointerId)}
+tabs.onpointerup=e=>{let dx=e.clientX-startX;switchTab(Math.abs(dx)>24?dx>0:e.clientX>innerWidth/2)}
+tabs.onclick=e=>{if(e.detail===0)switchTab(e.target===tabs.lastElementChild)}
+function render(){if(!s.p)return setup()
+if(!s.joined){s.joined=firstDay();s.estimated=true;return save()}
+if(syncJournal())return save()
+document.body.className=fit?'fit':''
+$('profile').innerHTML=btn(avatar(s.p)+' '+esc(s.p.person)+' · Profil','profilePage()')
+tabs.style.display='flex';tabs.innerHTML='<button class="'+(!fit?'active':'')+'">Diyet</button><button class="'+(fit?'active':'')+'">Fitness</button>'
+if(fit)return training()
+if(when<s.joined)when=s.joined
+const past=when<today(),future=when>today(),entries=s.logs[when]||[],closed=s.closed[when]
+const t=past?closed?.target:s.p.target,v=closed?.values||total(entries)
+const bar=j=>t?'<i><span style="width:'+Math.min(100,100*v[j]/t[j])+'%"></span></i>':''
+const diff=t?round(v[0])-t[0]:0
+const note=!t?'Bu tarih için hedef kaydı yok.':!diff?'Hedefe ulaşıldı':Math.abs(diff)+' kcal '+(diff>0?'hedef üzerinde':past?'hedef altında':'kaldı')
+const summaryCard=past&&!entries.length?'<article>Bu gün için öğün kaydı yok.</article>':
+ '<article><em>'+(past?'Gün Sonu · Alınan Enerji':future?'Planlanan Enerji':'Bugün · Alınan Enerji')+'</em><br><b>'+round(v[0])+'</b>'+(t?' / '+t[0]:'')+' kcal'+bar(0)+'<small>'+note+'</small><hr>'+row(...macro.map((m,j)=>'<div class="grow"><small>'+m+'</small>'+fmt(round(v[j+1]*10)/10)+'<small style="display:inline">'+(t?' / '+t[j+1]:'')+' g</small>'+bar(j+1)+'</div>'))+'</article>'
+page(row('<h1>Günlük Özet</h1>','<input id="journalDate" aria-label="Tarih" style="width:150px;margin:0" type="date" min="'+s.joined+'" value="'+when+'" onchange="selectDate(this)">')+summaryCard+row('<h2>Öğünler</h2>',when==today()?'':btn('Bugün','when=today();render()'))+meals.map((m,i)=>'<section>'+row('<div>'+m+'<small>'+round(total(entries.filter(x=>x.i==i))[0])+' kcal</small></div>',past?'':btn('＋ Ekle','addFood('+i+')'))+entries.map((x,j)=>x.i==i?'<hr>'+row(thumb(x.id),'<div class="grow">'+foods[x.id][0]+'<small>'+(x.unit==='spoon'?fmt(+x.q)+' yemek kaşığı ≈ ':x.unit==='piece'?fmt(+x.q)+' adet ('+esc(x.label)+') ≈ ':'')+fmt(+x.g)+' g · '+round(foods[x.id][1]*x.g/100)+' kcal</small></div>',past?'':btn('Sil','removeFood('+j+')')):'').join('')+'</section>').join(''))}
+
+function total(list){
+ return [1,2,3,4].map(j=>list.reduce((sum,x)=>sum+foods[x.id][j]*x.g/100,0))
+}
+function syncJournal(){
+ const now=today()
+ s.targets??={};s.closed??={}
+ let changed=false
+ if(String(s.targets[now])!==String(s.p.target)){
+  s.targets[now]=[...s.p.target];changed=true
+ }
+ const dates=Object.keys(s.targets).sort().reverse()
+ for(const [d,entries] of Object.entries(s.logs)){
+  if(d>=now||!entries.length||s.closed[d])continue
+  const keyDate=dates.find(k=>k<=d)
+  s.closed[d]={values:total(entries),target:s.targets[keyDate]||null}
+  changed=true
+ }
+ return changed
+}
+function selectDate(input){
+ if(input.value&&input.validity.valid&&input.value>=s.joined){when=input.value;render()}
+ else input.value=when
+}
+function removeFood(index){
+ if(when>=today())s.logs[when].splice(index,1)
+ save()
+}
+let calendarDay=today()
+function checkMidnight(){
+ const now=today()
+ if(now===calendarDay)return
+ const old=calendarDay;calendarDay=now
+ if(!$('journalDate'))return
+ if(modal.open)modal.close()
+ if(when===old)when=now
+ render()
+}
+setInterval(checkMidnight,10000)
+document.addEventListener('visibilitychange',checkMidnight)
+function popup(title,fields,action){modal.innerHTML=row('<h2>'+title+'</h2>',btn('✕','modal.close()'))+'<form>'+fields+submit('Ekle')+'</form>';let form=modal.querySelector('form');form.onsubmit=e=>{e.preventDefault();modal.close();action(Object.fromEntries(new FormData(form)));save()};modal.showModal();return form}
+function addFood(i){
+ let id=25
+ const form=popup(meals[i],`
+ <input type="search" id="searchFood" placeholder="Besin ara" aria-label="Besin ara">
+ <select aria-label="Besin Grubu" id="group"><option value="">Tüm Besinler</option><option value="1">Et ve Tavuk</option><option value="2">Balık ve Deniz Ürünleri</option><option value="3">Baklagiller</option><option value="4">Tahıl, Makarna ve Pilav</option><option value="5">Sebzeler</option><option value="0">Diğer Besinler</option></select>
+ <div id="results"></div>
+ <div id="chosen"></div>
+ <div class="row"><label>Miktar<input type="number" inputmode="decimal" required name="q" min="0.1" step="0.1" max="5000" value="100"></label>
+ <label style="flex:1.6">Birim<select name="unit"><option value="gram">Gram</option><option value="spoon">Yemek Kaşığı</option><option value="piece">Adet</option></select></label></div>
+ <label id="pieceRow" hidden><span id="pieceLabel"></span><input type="number" name="pieceWeight" min="0.1" max="5000" step="0.1" required disabled></label>
+ <small id="conversion"></small><div id="calc" aria-live="polite"></div>
+ <small>Değerler yaklaşık olup markaya göre değişebilir.</small>`,x=>when>=today()&&(s.logs[when]??=[]).push({...x,id,i,label:piece(id)[1],g:portion(id,+x.q,x.unit,x.pieceWeight)}))
+ const results=$('results'),q=form.elements.q,unit=form.elements.unit,search=$('searchFood')
+ const ids=[25,26,27,...foods.map((_,j)=>j).filter(j=>j<25||j>27)]
+ function update(){
+  const w=form.elements.pieceWeight,isPiece=unit.value==='piece'
+  $('pieceRow').hidden=!isPiece
+  w.disabled=!isPiece
+  if(w.dataset.food!==String(id)){w.dataset.food=String(id);w.value=piece(id)[0]}
+  $('pieceLabel').textContent='1 '+piece(id)[1]+' kaç gram? (tahmini, değiştirilebilir)'
+  let use=unit.value==='spoon',g=portion(id,+q.value,unit.value,w.value),f=foods[id]
+  $('chosen').innerHTML=thumb(id)+'<strong>'+f[0]+'</strong>'
+  $('conversion').textContent=use?'1 silme yemek kaşığı ≈ '+fmt(spoon[id])+' g · Katılar doğranmış kabul edilir.':''
+  $('calc').innerHTML=q.validity.valid&&(w.disabled||w.validity.valid)?'<div>'+fmt(g)+' g · <b>'+fmt(g*f[1]/100)+' kcal</b></div>'+row(...macro.map((m,j)=>'<span>'+m+' '+fmt(g*f[j+2]/100)+' g</span>')):'Miktarı kontrol et.'
+ }
+ function list(){
+  const group=$('group').value, terms=normalizeFood(search.value).split(/\s+/)
+  let matches=ids.filter(j=>{
+   if(group!==''&&groups[j]!==Number(group))return false
+   let name=normalizeFood(foods[j][0])
+   if(name.includes('(haslanmis)'))name+=' pismis'
+   if(name.includes('(kuru)'))name+=' cig'
+   if(groups[j]===2)name+=' balik'
+   return terms.every(t=>name.includes(t))
+  })
+  if(group||search.value)matches.sort((a,b)=>pics[a]-pics[b])
+  if(matches.length&&!matches.includes(id))id=matches[0]
+  form.querySelector('.primary').disabled=!matches.length
+  for(const node of [$('chosen'),$('conversion'),$('calc'),q.parentElement.parentElement])node.hidden=!matches.length
+  results.innerHTML=matches.map(j=>'<button type="button" data-id="'+j+'" aria-pressed="'+(j===id)+'">'+thumb(j)+'<span>'+foods[j][0]+'<small>'+foods[j][1]+' kcal / 100 g</small></span></button>').join('')||'<small>Besin bulunamadı. Başka bir isim dene.</small>'
+  update()
+ }
+ results.onclick=e=>{let button=e.target.closest('button');if(!button)return;id=+button.dataset.id;list()}
+ search.oninput=()=>{list();results.scrollTop=0}
+ $('group').onchange=search.oninput
+ search.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()}
+ unit.onchange=()=>{q.value=unit.value!=='gram'?1:100;q.max=unit.value!=='gram'?100:5000;update()}
+ form.elements.pieceWeight.oninput=q.oninput=update
+ list()
+}
+const duration=ms=>[Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(pad).join(':'),current=()=>s.days[day]
+function tick(){if($('clock')&&s.run)$('clock').textContent=duration(Math.max(0,Date.now()-s.run.start))}
+setInterval(tick,500)
+function training(){let r=s.run
+if(day===null)return page('<em>Fitness · Programım</em><h1>Antrenmanlar</h1>'+(s.days.length?'':'<p>İlk gününe bir ad ver. Ardından yapmak istediğin hareketleri ekle.</p>')+s.days.map((d,i)=>btn(esc(d.name)+'<small>'+(r?.day===i?'Devam ediyor · ': '')+d.moves.length+' hareket · '+d.history.length+' kayıt</small>','day='+i+';render()','choice')).join('')+btn('＋ Antrenman Günü Oluştur','newDay()','primary'))
+let d=current(),active=r?.day===day
+page(btn('← Program','day=null;render()')+'<h1>'+esc(d.name)+'</h1>'+(active?row('<span id="clock" class="timer"></span>',btn('Bitir','finish()'),btn('İptal','cancelRun()')):r?btn('Aktif Antrenmana Dön','day=s.run.day;render()','primary'):d.moves.length?btn('▷  Başla','s.run={day,start:Date.now(),sets:[]};save()','primary'):'<p>Başlamak için ilk hareketini ekle.</p>')+d.moves.map((m,j)=>'<section>'+row(esc(m),active?btn('＋ Set','addSet('+j+')'):'')+(active?r.sets.map((x,k)=>x.j===j?row(x.n+' × '+x.rep+' tekrar',btn('Sil','s.run.sets.splice('+k+',1);save()')):'').join(''):'')+'</section>').join('')+btn('＋ Hareket Ekle','newMove()')+'<h2>Geçmiş</h2>'+(d.history.map(h=>'<section>'+new Date(h.start).toLocaleString('tr-TR')+'<small>'+duration(h.time)+' · '+h.sets.reduce((a,x)=>a+Number(x.n),0)+' set</small><hr>'+h.sets.map(x=>row(esc(d.moves[x.j]),x.n+' × '+x.rep)).join('')+'</section>').join('')||'<small>Henüz tamamlanan antrenman yok.</small>'));tick()}
+function newDay(){popup('Yeni Gün',field('Gün Adı · Örn. Pazartesi','title'),x=>day=s.days.push({name:x.title,moves:[],history:[]})-1)}
+function newMove(){popup('Yeni Hareket',field('Hareket Adı · Örn. Squat','title'),x=>current().moves.push(x.title))}
+function addSet(j){popup(esc(current().moves[j]),row(field('Set','n',3,num(1,100)),field('Tekrar','rep',8,num(1,1000))),x=>s.run.sets.push({...x,j}))}
+function finish(){if(!s.run.sets.length)return alert('Önce en az bir set ekle.');current().history.unshift({...s.run,time:Date.now()-s.run.start});s.run=null;save()}
+function cancelRun(){if(confirm('Bu antrenman ve girilen setler silinsin mi?')){s.run=null;save()}}
+function welcome(){
+ document.body.className='welcome'
+ page('<div class="hero"><h1>Fitté</h1><p>Spor için ihtiyacın olan her şey !</p></div><button class="primary" onclick="begin(this)">Başla <span aria-hidden="true">→</span></button>')
+}
+function begin(button){
+ if(!s.p&&!s.joined){s.joined=today();save(()=>{})}
+ button.disabled=true
+ document.body.classList.add('leaving')
+ setTimeout(()=>{render();app.animate?.([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260})},matchMedia('(prefers-reduced-motion: reduce)').matches?0:300)
+}
+welcome()
+</script></html>
