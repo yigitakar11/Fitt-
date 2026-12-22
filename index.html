@@ -192,12 +192,10 @@ body.progress{min-height:100vh}
 .snap{position:relative;justify-content:center;padding:18px 6px;text-align:center;font-size:14px}
 .snap input{position:absolute;inset:0;opacity:0;height:100%;margin:0;cursor:pointer}
 .snap:focus-within{outline:2px solid #193c32}
-.platePreview{display:block;width:100%;max-height:30dvh;object-fit:contain;background:#111;border-radius:16px}
-.miniPlate{max-height:16dvh}
 .plateThumb{object-fit:cover}
-#findFood,#portionForm,#skipGuess{margin-top:16px}
+#findFood,#portionForm{margin-top:16px}
 #findFood~#results{max-height:50dvh}
-#guessNote,#lookup+small{margin:12px 0}
+#lookup+small{margin:12px 0}
 #modal a{color:inherit}
 #modal h2{overflow-wrap:anywhere}
 .packChoices{display:flex;gap:6px;margin:15px 0}
@@ -978,4 +976,4 @@ function begin(button){
  setTimeout(()=>{render();app.animate?.([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260})},matchMedia('(prefers-reduced-motion: reduce)').matches?0:300)
 }
 welcome()
-</script><script src="food-entry.js?v=localvision1"></script></html>
+</script><script src="food-entry.js?v=barcode3"></script></html>
