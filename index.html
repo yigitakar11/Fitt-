@@ -190,7 +190,7 @@ function preview(i){
 }
 let measuring=false,progress=false,workChart=false,weekStart='',selectedDay=''
 function switchTab(f){
- if(!measuring)weightWeek=""
+ if(!measuring)weeklyWeights=false
  progress=f===3
  measuring=f===2
  fit=f===1||f===true
@@ -368,7 +368,7 @@ function weightEntry(key=today()){
  field('Kilo (kg)','kg',s.weights?.[key],num(35,300,.1))+'<small id="weightNote"></small>',x=>{
   s.weights??={}
   s.weights[x.day]=+x.kg
-  if(weightWeek)weightWeek=monday(x.day)
+
   switchToMeasurements()
  },'Kaydet')
  const {day:input,kg}=form.elements
@@ -385,21 +385,52 @@ function switchToMeasurements(){
  progress=fit=false
  day=null
 }
-let weightWeek=''
-function setWeightWeek(key){
- weightWeek=key?monday(key):''
+let weeklyWeights=false
+function setWeightMode(weekly){
+ weeklyWeights=weekly
  showMeasurements()
 }
-function weightChart(start,end,initial,target,points,week){
+function groupWeights(start,now,points){
+ const index=k=>Math.floor((Date.parse(k)-Date.parse(start))/604800000)
+ const weeks=Array.from({length:index(now)+1},(_,i)=>{
+  const from=plusDays(start,i*7),to=plusDays(from,6)
+  return {from,to,count:0,sum:0,avg:null}
+ })
+ for(const [k,value] of points){
+  const w=weeks[index(k)]
+  w.sum+=value
+  w.count++
+  w.avg=w.sum/w.count
+ }
+ return weeks
+}
+function weeklyPlot(weeks,initial,target,duration){
+ const n=weeks.length,width=Math.max(300,52+78*n)
+ const x=i=>42+(i+.5)*(width-44)/n
+ const goal=i=>duration?initial+(target-initial)*Math.min(1,(i+.5)/duration):initial
+ const values=weeks.flatMap((w,i)=>w.count?[goal(i),w.avg]:[goal(i)])
+ const low=Math.min(...values)-.5,high=Math.max(...values)+.5
+ const y=v=>22+117*(high-v)/(high-low)
+ const grid=[high,(high+low)/2,low].map(v=>'<text x="0" y="'+(y(v)+4)+'">'+fmt(Math.round(v*10)/10)+'</text><path d="M42 '+y(v)+'H'+width+'" stroke="#ffffff19"/>').join('')
+ const line=weeks.map((w,i)=>w.count?(weeks[i-1]?.count?'L':'M')+x(i)+' '+y(w.avg):'').join(' ')
+ const goals=weeks.map((w,i)=>x(i)+' '+y(goal(i))).join(' L')
+ const marks=weeks.map((w,i)=>{
+  const label=shortDay(w.from)+' – '+shortDay(w.to)
+  return '<g text-anchor="middle" transform="translate('+x(i)+' 0)"><text y="165">'+shortDay(w.from)+'</text><text y="179">'+shortDay(w.to)+'</text>'+
+   (w.count?'<circle cy="'+y(w.avg)+'" r="5" fill="#d7bfff" stroke="#241737"><title>'+label+' · '+w.count+' ölçüm · '+fmt(w.avg)+' kg</title></circle><text fill="#eee2ff" y="'+(y(w.avg)-10)+'">'+fmt(w.avg)+'</text>':'<text y="82">—</text>')+'</g>'
+ }).join('')
+ return '<div id="weekScroll" style="overflow-x:auto"><svg class="weightPlot" style="min-width:'+width+'px" viewBox="0 0 '+width+' 188" role="img" aria-label="Haftalık kilo ortalamaları, kg">'+grid+
+ '<path d="M42 '+y(goal(0))+' L'+goals+' H'+width+'" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4"/><path d="'+line+'" stroke="var(--violet)" stroke-width="2" fill="none"/>'+marks+'</svg></div>'
+}
+function weightChart(start,end,initial,target,points){
  const time=k=>Date.parse(k+'T00:00:00Z')
- const first=week||start,last=week?plusDays(week,6):end&&end>today()?end:today()
+ const first=start,last=end&&end>today()?end:today()
  const span=Math.max(86400000,time(last)-time(first))
  const x=k=>46+245*(time(k)-time(first))/span
  const plan=k=>end?initial+(target-initial)*Math.min(1,Math.max(0,(time(k)-time(start))/(time(end)-time(start)))):initial
  const left=first<start?start:first,right=end&&end>left&&end<last?end:last
  const values=[plan(left),plan(right),...points.map(p=>p[1])]
- const labels=week?['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map((d,i)=>'<text x="'+x(plusDays(first,i))+'" text-anchor="middle" y="181">'+d+'</text>').join(''):
- '<text x="46" y="181">'+shortDay(start)+'</text>'+(last===start?'':'<text x="296" text-anchor="end" y="181">'+shortDay(last)+'</text>')
+ const labels='<text x="46" y="181">'+shortDay(start)+'</text>'+(last===start?'':'<text x="296" text-anchor="end" y="181">'+shortDay(last)+'</text>')
  const low=Math.min(...values)-.5,high=Math.max(...values)+.5
  const y=v=>16+137*(high-v)/(high-low)
  const ticks=[high,(high+low)/2,low].map(v=>'<text x="0" y="'+(y(v)+4)+'">'+fmt(Math.round(v*10)/10)+'</text><path d="M46 '+y(v)+'H291" stroke="#ffffff19"/>').join('')
@@ -407,7 +438,7 @@ function weightChart(start,end,initial,target,points,week){
  const path=points.map(([k,v])=>x(k)+','+y(v)).join(' ')
  return '<svg class="weightPlot" viewBox="0 0 300 188" role="img" aria-label="Kilo ölçümleri ve hedef çizgisi">'+ticks+
  '<path d="M'+x(left)+' '+y(plan(left))+' L'+x(right)+' '+y(plan(right))+' H291" fill="none" stroke="var(--blue)" stroke-dasharray="5 4" stroke-width="2"/>'+
- (week?'':'<circle cx="46" cy="'+y(initial)+'" r="4" fill="var(--blue)"/>')+'<polyline points="'+path+'" fill="none" stroke="var(--violet)" stroke-width="2"/>'+dots+labels+'</svg>'
+ ('<circle cx="46" cy="'+y(initial)+'" r="4" fill="var(--blue)"/>')+'<polyline points="'+path+'" fill="none" stroke="var(--violet)" stroke-width="2"/>'+dots+labels+'</svg>'
 }
 function showMeasurements(){
  const p=s.p,start=s.weightStart||s.joined,initial=+p.weight,target=+(p.endWeight??initial)
@@ -421,19 +452,17 @@ function showMeasurements(){
  const stat=(name,value)=>'<div><small>'+name+'</small><strong>'+fmt(value)+' <span>kg</span></strong></div>'
  const dateText=k=>k.split('-').reverse().join('.')
  const note=end?(now>end?'Hedef tarihi geçti':Math.min(+p.weeks,1+Math.floor(days/7))+'. hafta / '+p.weeks+' hafta')+' · '+dateText(end):'Kilo koruma'
- if(weightWeek&&(weightWeek<monday(start)||weightWeek>monday(now)))weightWeek=monday(now)
- const week=weightWeek,until=week&&plusDays(week,6)
- const visible=week?points.filter(([k])=>k>=week&&k<=until):points
- const average=visible.length?fmt(visible.reduce((sum,[,v])=>sum+v,0)/visible.length)+' kg':'—'
- const modes='<div class="modes">'+btn('Tüm Plan','setWeightWeek(null)',week?'':'chosen')+btn('Haftalık','setWeightWeek(today())',week?'chosen':'')+'</div>'
- const nav=week?'<div class="weekNav"><button aria-label="Önceki hafta" onclick="setWeightWeek(plusDays(weightWeek,-7))" '+(week<=monday(start)?'disabled':'')+'>‹</button><label>'+shortDay(week)+' – '+shortDay(until)+' '+until.slice(0,4)+' ▾<input type="date" aria-label="Hafta seç" min="'+start+'" max="'+now+'" value="'+(week<start?start:week)+'" onchange="if(this.value)setWeightWeek(this.value)"></label><button aria-label="Sonraki hafta" onclick="setWeightWeek(plusDays(weightWeek,7))" '+(week>=monday(now)?'disabled':'')+'>›</button></div>':''
- const summary=week?'<small>'+(visible.length?visible.length+' gün ölçüm yapıldı':'Bu hafta ölçüm yok')+'</small><strong>Haftalık ortalama · '+average+'</strong>':'<small>'+note+'</small><strong>Bugünkü plan · '+fmt(Math.round(expected*10)/10)+' kg</strong>'
- const records=week?visible:all
- page('<em>'+goals[p.goal]+'</em><h1>Ölçümlerim</h1>'+modes+nav+'<section class="weightPanel"><div class="weightStats">'+stat('Başlangıç',initial)+stat('Güncel',current)+stat('Hedef',target)+'</div>'+
+ const modes='<div class="modes">'+btn('Tüm Plan','setWeightMode(false)',weeklyWeights?'':'chosen')+btn('Haftalık','setWeightMode(true)',weeklyWeights?'chosen':'')+'</div>'
+ const weeks=weeklyWeights?groupWeights(start,now,points):[]
+ const last=weeks.at(-1)
+ const summary=weeklyWeights?'<small>'+shortDay(last.from)+' – '+shortDay(last.to)+' · '+last.count+' ölçüm</small><strong>Bu haftanın ortalaması · '+(last.count?fmt(last.avg)+' kg':'—')+'</strong>':'<small>'+note+'</small><strong>Bugünkü plan · '+fmt(Math.round(expected*10)/10)+' kg</strong>'
+ const records=all
+ page('<em>'+goals[p.goal]+'</em><h1>Ölçümlerim</h1>'+modes+'<section class="weightPanel"><div class="weightStats">'+stat('Başlangıç',initial)+stat('Güncel',current)+stat('Hedef',target)+'</div>'+
  '<small>'+(points.length?'Son ölçüm · '+dateText(latest)+' · '+(delta>0?'+':'')+fmt(delta)+' kg':'Henüz ölçüm yok. Başlangıç kilon gösteriliyor.')+'</small>'+
- weightChart(start,end,initial,target,visible,week)+'<div class="weightKey">● Ölçüm <span>┄ Hedef</span></div><hr>'+summary+'</section>'+
+ (weeklyWeights?weeklyPlot(weeks,initial,target,+p.weeks):weightChart(start,end,initial,target,points))+'<div class="weightKey">● '+(weeklyWeights?'Haftalık ortalama':'Ölçüm')+' <span>┄ Hedef</span></div><hr>'+summary+'</section>'+
  btn('+ Kilo Kaydet','weightEntry()','primary')+
  (records.length?'<h2>Ölçüm Geçmişi</h2>'+records.reverse().map(([k,v])=>'<div class="weightRecord"><span class="grow">'+dateText(k)+'</span><strong>'+fmt(v)+' kg</strong>'+btn('Düzenle',"weightEntry('"+k+"')")+'</div>').join(''):''))
+ if(weeklyWeights){const scroller=document.getElementById('weekScroll');scroller.scrollLeft=scroller.scrollWidth}
 }
 function selectDate(input){
  if(input.value&&input.validity.valid&&input.value>=s.joined){when=input.value;render()}
