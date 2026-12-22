@@ -186,6 +186,20 @@ body.progress{min-height:100vh}
 .track span{background:linear-gradient(#539978,#183e32);width:100%;border-radius:6px}
 .barDay[aria-pressed=true] .track span{background:#087554}
 .goalLine{border-top:1px dashed #c78b41;position:absolute;left:0;right:0;pointer-events:none}
+.foodOption,.snap{display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:15px 12px;margin:10px 0;border:1px solid #193c321c;background:#f3f5ed;border-radius:18px;color:#173c31;font-size:16px;font-weight:650;cursor:pointer}
+.foodOption small{font-weight:400;font-size:13px}
+.packIcon{display:grid;place-items:center;width:44px;height:44px;flex:none;background:#dceccc;border-radius:14px;font-size:24px}
+.snap{position:relative;justify-content:center;padding:18px 6px;text-align:center;font-size:14px}
+.snap input{position:absolute;inset:0;opacity:0;height:100%;margin:0;cursor:pointer}
+.snap:focus-within{outline:2px solid #193c32}
+.platePreview{display:block;width:100%;max-height:30dvh;object-fit:contain;background:#111;border-radius:16px}
+.miniPlate{max-height:16dvh}
+.plateThumb{object-fit:cover}
+#findFood,#portionForm,#skipGuess{margin-top:16px}
+#findFood~#results{max-height:50dvh}
+#guessNote,#lookup+small{margin:12px 0}
+#modal a{color:inherit}
+#modal h2{overflow-wrap:anywhere}
 </style>
 <header><strong>Fitté</strong><div id="profile"></div></header><main id="app"></main><dialog id="modal"></dialog><dialog id="restDialog" aria-labelledby="restTitle">
 <div class="row"><h2 id="restTitle">Set Arası</h2><button class="soft" aria-label="Kapat" onclick="document.getElementById('restDialog').close()">✕</button></div>
@@ -489,10 +503,10 @@ const diff=t?round(v[0])-t[0]:0
 const note=!t?'Bu tarih için hedef kaydı yok.':!diff?'Hedefe ulaşıldı':Math.abs(diff)+' kcal '+(diff>0?'hedef üzerinde':past?'hedef altında':'kaldı')
 const summaryCard=past&&!entries.length?'<article>Bu gün için öğün kaydı yok.</article>':
  '<article><em>'+(past?'Gün Sonu · Alınan Enerji':future?'Planlanan Enerji':'Bugün · Alınan Enerji')+'</em><br><b>'+round(v[0])+'</b>'+(t?' / '+t[0]:'')+' kcal'+bar(0)+'<small>'+note+'</small><hr>'+row(...macro.map((m,j)=>'<div class="grow"><small>'+m+'</small>'+fmt(round(v[j+1]*10)/10)+'<small style="display:inline">'+(t?' / '+t[j+1]:'')+' g</small>'+bar(j+1)+'</div>'))+'</article>'
-page(row('<h1>Günlük Özet</h1>','<input id="journalDate" aria-label="Tarih" style="width:150px;margin:0" type="date" min="'+s.joined+'" value="'+when+'" onchange="selectDate(this)">')+summaryCard+row('<h2>Öğünler</h2>',when==today()?'':btn('Bugün','when=today();render()'))+meals.map((m,i)=>'<section>'+row('<button class="mealToggle" aria-expanded="'+!foldedMeals.has(i)+'" aria-controls="meal'+i+'" onclick="toggleMeal('+i+',this)">'+m+'<small>'+round(total(entries.filter(x=>x.i==i))[0])+' kcal</small></button>',past?'':btn('＋ Ekle','addFood('+i+')'))+'<div id="meal'+i+'" '+(foldedMeals.has(i)?'hidden':'')+'>'+entries.map((x,j)=>x.i==i?'<hr>'+row(thumb(x.id),'<div class="grow">'+foods[x.id][0]+'<small>'+(x.unit==='spoon'?fmt(+x.q)+' yemek kaşığı ≈ ':x.unit==='piece'?fmt(+x.q)+' adet ('+esc(x.label)+') ≈ ':'')+fmt(+x.g)+' g · '+round(foods[x.id][1]*x.g/100)+' kcal</small></div>',past?'':btn('Sil','removeFood('+j+')')):'').join('')+'</div></section>').join(''))}
+page(row('<h1>Günlük Özet</h1>','<input id="journalDate" aria-label="Tarih" style="width:150px;margin:0" type="date" min="'+s.joined+'" value="'+when+'" onchange="selectDate(this)">')+summaryCard+row('<h2>Öğünler</h2>',when==today()?'':btn('Bugün','when=today();render()'))+meals.map((m,i)=>'<section>'+row('<button class="mealToggle" aria-expanded="'+!foldedMeals.has(i)+'" aria-controls="meal'+i+'" onclick="toggleMeal('+i+',this)">'+m+'<small>'+round(total(entries.filter(x=>x.i==i))[0])+' kcal</small></button>',past?'':btn('＋ Ekle','addFood('+i+')'))+'<div id="meal'+i+'" '+(foldedMeals.has(i)?'hidden':'')+'>'+entries.map((x,j)=>x.i==i?'<hr>'+row(entryImage(x),'<div class="grow">'+esc(entryFood(x)[0])+'<small>'+(x.unit==='spoon'?fmt(+x.q)+' yemek kaşığı ≈ ':x.unit==='piece'?fmt(+x.q)+' adet ('+esc(x.label)+') ≈ ':'')+fmt(+x.g)+' '+(x.basis==='ml'?'ml':'g')+' · '+round(entryFood(x)[1]*x.g/100)+' kcal</small></div>',past?'':btn('Sil','removeFood('+j+')')):'').join('')+'</div></section>').join(''))}
 
 function total(list){
- return [1,2,3,4].map(j=>list.reduce((sum,x)=>sum+foods[x.id][j]*x.g/100,0))
+ return [1,2,3,4].map(j=>list.reduce((sum,x)=>sum+entryFood(x)[j]*x.g/100,0))
 }
 function syncJournal(){
  const now=today()
@@ -532,56 +546,6 @@ function checkMidnight(){
 setInterval(checkMidnight,10000)
 document.addEventListener('visibilitychange',checkMidnight)
 function popup(title,fields,action,label='Ekle'){modal.innerHTML=row('<h2>'+title+'</h2>',btn('✕','modal.close()'))+'<form>'+fields+submit(label)+'</form>';let form=modal.querySelector('form');form.onsubmit=e=>{e.preventDefault();modal.close();action(Object.fromEntries(new FormData(form)));save()};modal.showModal();return form}
-function addFood(i){
- let id=25
- const form=popup(meals[i],`
- <input type="search" id="searchFood" placeholder="Besin ara" aria-label="Besin ara">
- <select aria-label="Besin Grubu" id="group"><option value="">Tüm Besinler</option><option value="1">Et ve Tavuk</option><option value="2">Balık ve Deniz Ürünleri</option><option value="3">Baklagiller</option><option value="4">Tahıl, Makarna ve Pilav</option><option value="5">Sebzeler</option><option value="0">Diğer Besinler</option></select>
- <div id="results"></div>
- <div id="chosen"></div>
- <div class="row"><label>Miktar<input type="number" inputmode="decimal" required name="q" min="0.1" step="0.1" max="5000" value="100"></label>
- <label style="flex:1.6">Birim<select name="unit"><option value="gram">Gram</option><option value="spoon">Yemek Kaşığı</option><option value="piece">Adet</option></select></label></div>
- <label id="pieceRow" hidden><span id="pieceLabel"></span><input type="number" name="pieceWeight" min="0.1" max="5000" step="0.1" required disabled></label>
- <small id="conversion"></small><div id="calc" aria-live="polite"></div>
- <small>Değerler yaklaşık olup markaya göre değişebilir.</small>`,x=>{if(when<today())return;foldedMeals.delete(i);(s.logs[when]??=[]).push({...x,id,i,label:piece(id)[1],g:portion(id,+x.q,x.unit,x.pieceWeight)})})
- const results=$('results'),q=form.elements.q,unit=form.elements.unit,search=$('searchFood')
- const ids=[25,26,27,...foods.map((_,j)=>j).filter(j=>j<25||j>27)]
- function update(){
-  const w=form.elements.pieceWeight,isPiece=unit.value==='piece'
-  $('pieceRow').hidden=!isPiece
-  w.disabled=!isPiece
-  if(w.dataset.food!==String(id)){w.dataset.food=String(id);w.value=piece(id)[0]}
-  $('pieceLabel').textContent='1 '+piece(id)[1]+' kaç gram? (tahmini, değiştirilebilir)'
-  let use=unit.value==='spoon',g=portion(id,+q.value,unit.value,w.value),f=foods[id]
-  $('chosen').innerHTML=thumb(id)+'<strong>'+f[0]+'</strong>'
-  $('conversion').textContent=use?'1 silme yemek kaşığı ≈ '+fmt(spoon[id])+' g · Katılar doğranmış kabul edilir.':''
-  $('calc').innerHTML=q.validity.valid&&(w.disabled||w.validity.valid)?'<div>'+fmt(g)+' g · <b>'+fmt(g*f[1]/100)+' kcal</b></div>'+row(...macro.map((m,j)=>'<span>'+m+' '+fmt(g*f[j+2]/100)+' g</span>')):'Miktarı kontrol et.'
- }
- function list(){
-  const group=$('group').value, terms=normalizeFood(search.value).split(/\s+/)
-  let matches=ids.filter(j=>{
-   if(group!==''&&groups[j]!==Number(group))return false
-   let name=normalizeFood(foods[j][0])
-   if(name.includes('(haslanmis)'))name+=' pismis'
-   if(name.includes('(kuru)'))name+=' cig'
-   if(groups[j]===2)name+=' balik'
-   return terms.every(t=>name.includes(t))
-  })
-  if(group||search.value)matches.sort((a,b)=>pics[a]-pics[b])
-  if(matches.length&&!matches.includes(id))id=matches[0]
-  form.querySelector('.primary').disabled=!matches.length
-  for(const node of [$('chosen'),$('conversion'),$('calc'),q.parentElement.parentElement])node.hidden=!matches.length
-  results.innerHTML=matches.map(j=>'<button type="button" data-id="'+j+'" aria-pressed="'+(j===id)+'">'+thumb(j)+'<span>'+foods[j][0]+'<small>'+foods[j][1]+' kcal / 100 g</small></span></button>').join('')||'<small>Besin bulunamadı. Başka bir isim dene.</small>'
-  update()
- }
- results.onclick=e=>{let button=e.target.closest('button');if(!button)return;id=+button.dataset.id;list()}
- search.oninput=()=>{list();results.scrollTop=0}
- $('group').onchange=search.oninput
- search.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()}
- unit.onchange=()=>{q.value=unit.value!=='gram'?1:100;q.max=unit.value!=='gram'?100:5000;update()}
- form.elements.pieceWeight.oninput=q.oninput=update
- list()
-}
 const duration=ms=>[Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(pad).join(':'),current=()=>day===-1?s.planDraft:s.days[day]
 let restRun=null,restStartTime=null,restMs=0
 function openRest(){
@@ -1009,4 +973,4 @@ function begin(button){
  setTimeout(()=>{render();app.animate?.([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260})},matchMedia('(prefers-reduced-motion: reduce)').matches?0:300)
 }
 welcome()
-</script></html>
+</script><script src="food-entry.js"></script></html>
