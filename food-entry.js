@@ -67,15 +67,24 @@ function portionPage(i,item,back){
  const f=entryFood(item),id=item.id,pack=!!item.product,weight=pack?item.basis:'g'
  mealWindow('Miktar',row(entryImage(item),'<div class="grow">'+esc(f[0])+'<small>'+fmt(f[1])+' kcal / 100 '+weight+'</small></div>')+
  '<form id="portionForm">'+(pack?portionShortcuts(item):'')+row(field(pack?'Tüketilen':'Miktar','q',pack?(item.net||item.serving||''):100,num(.01,5000,.01)),
- '<label style="flex:1.5">Birim<select name="unit"><option value="gram">'+(weight==='ml'?'Mililitre':'Gram')+'</option>'+(pack?'':'<option value="spoon">Yemek Kaşığı</option>')+'<option value="piece">Adet</option></select></label>')+
- '<label id="oneRow" hidden>1 '+(pack?'adet':piece(id)[1])+' kaç '+weight+'?<input required disabled name="pieceWeight" type="number" min="0.1" max="5000" step="0.1" value="'+(pack?'':piece(id)[0])+'"></label><small id="conversion"></small><div id="calc" aria-live="polite"></div>'+submit('Öğüne Ekle')+'</form>','void 0')
+ '<label style="flex:1.5">Birim<select name="unit"><option value="gram">'+(weight==='ml'?'Mililitre':'Gram')+'</option><option value="spoon">Yemek Kaşığı</option><option value="piece">Adet</option></select></label>')+
+ '<label id="oneRow" hidden>1 '+(pack?'adet':piece(id)[1])+' kaç '+weight+'?<input required disabled name="pieceWeight" type="number" min="0.1" max="5000" step="0.1" value="'+(pack?'':piece(id)[0])+'"></label>'+
+ (pack?'<label id="spoonRow" hidden>1 yemek kaşığı kaç '+weight+'?<input required disabled name="spoonWeight" type="number" min="0.1" max="5000" step="0.1" value="'+(weight==='ml'?15:'')+'"></label>':'')+
+ '<small id="conversion"></small><div id="calc" aria-live="polite"></div>'+submit('Öğüne Ekle')+'</form>','void 0')
  modal.querySelector('button').onclick=back
  const form=$('portionForm'),{q,unit,pieceWeight:w}=form.elements
  function update(){
+  const customSpoon=pack&&unit.value==='spoon'
+  const spoonWeight=form.elements.spoonWeight
+  if(pack)spoonWeight.disabled=document.getElementById('spoonRow').hidden=!customSpoon
   w.disabled=$('oneRow').hidden=unit.value!=='piece'
   form.querySelectorAll('[data-grams]').forEach(button=>button.setAttribute('aria-pressed',String(unit.value==='gram'&&+q.value===+button.dataset.grams)))
-  $('conversion').textContent=unit.value==='spoon'?'1 silme yemek kaşığı ≈ '+fmt(spoon[id])+' g':''
-  const g=portion(id,+q.value,unit.value,w.value)
+  $('conversion').textContent=!pack&&unit.value==='spoon'?'1 silme yemek kaşığı ≈ '+fmt(spoon[id])+' g':''
+  if(customSpoon&&!spoonWeight.validity.valid){
+   document.getElementById('calc').textContent='Bir kaşığın karşılığını gir.'
+   return
+  }
+  const g=customSpoon?Number((q.value*spoonWeight.value).toFixed(2)):portion(id,+q.value,unit.value,w.value)
   $('calc').innerHTML=q.validity.valid&&(w.disabled||w.validity.valid)?'<div>'+fmt(g)+' '+weight+' · <b>'+fmt(g*f[1]/100)+' kcal</b></div>'+row(...macro.map((name,j)=>'<span>'+name+' '+fmt(g*f[j+2]/100)+' g</span>')):'Miktarı kontrol et.'
   return g
  }
