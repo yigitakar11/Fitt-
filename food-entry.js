@@ -112,12 +112,16 @@ function onCapture(callback){
   finally{URL.revokeObjectURL(url)}
  }
 }
+function validBarcode(code){
+ if(!/^(?:\d{8}|\d{12,14})$/.test(code))return false
+ return [...code].reverse().reduce((sum,d,i)=>sum+Number(d)*(i%2?3:1),0)%10===0
+}
 let decoder
 async function readCode(img){
  if(window.BarcodeDetector){
   try{
    const results=await new BarcodeDetector().detect(img)
-   const hit=results.find(x=>/^\d{8,14}$/.test(x.rawValue))
+   const hit=results.find(x=>validBarcode(x.rawValue))
    if(hit)return hit.rawValue
   }catch{}
  }
@@ -126,26 +130,51 @@ async function readCode(img){
   script.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'
   script.onload=resolve;script.onerror=reject;document.head.append(script)
  })
- decoder??=new window.ZXing.BrowserMultiFormatReader()
- return (await decoder.decodeFromImageElement(img)).getText()
+ const z=window.ZXing
+ const hints=new Map([[z.DecodeHintType.TRY_HARDER,true],[z.DecodeHintType.POSSIBLE_FORMATS,[z.BarcodeFormat.EAN_13,z.BarcodeFormat.EAN_8,z.BarcodeFormat.UPC_A,z.BarcodeFormat.ITF]]])
+ decoder??=new z.BrowserMultiFormatReader(hints)
+ const scale=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight))
+ const width=Math.round(img.naturalWidth*scale),height=Math.round(img.naturalHeight*scale)
+ for(const angle of [0,90,-12,12]){
+  const canvas=document.createElement('canvas')
+  canvas.width=angle===90?height:width
+  canvas.height=angle===90?width:height
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height)
+  ctx.translate(canvas.width/2,canvas.height/2)
+  ctx.rotate(angle*Math.PI/180)
+  if(angle)ctx.filter='grayscale(1) contrast(140%)'
+  ctx.drawImage(img,-width/2,-height/2,width,height)
+  try{
+   const frame=new Image()
+   frame.src=canvas.toDataURL()
+   await frame.decode()
+   const code=(await decoder.decodeFromImageElement(frame)).getText()
+   if(validBarcode(code))return code
+  }catch{}
+ }
+ throw Error('barcode')
 }
 function barcodePage(i){
  mealWindow('Barkod Tara','<p>Barkodu yakından, çizgilerin tamamı görünecek şekilde çek.</p>'+cameraControls()+
- '<form id="lookup">'+field('Barkod Numarası','code','','type="text" inputmode="numeric" pattern="[0-9]{8,14}" maxlength="14" placeholder="Örn. 869…"')+submit('Ürünü Bul')+'</form>'+
+ '<form id="lookup">'+field('Barkod Numarası','code','','type="text" inputmode="numeric" maxlength="24" placeholder="Örn. 869…"')+submit('Ürünü Bul')+'</form>'+
  '<small>Yalnızca barkod numarası <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a> veritabanına gönderilir. Ürün verileri ODbL lisanslıdır.</small>'+btn('Etiketten Gir','labelPage('+i+')'),'addFood('+i+')')
  const form=$('lookup'),note=$('cameraNote'),code=form.elements.code
  onCapture(async(img,note,current)=>{
+  const attempt=++request
   try{
    const result=await readCode(img)
-   if(!current())return
+   if(!current()||attempt!==request)return
    if(!/^\d{8,14}$/.test(result))throw Error()
    code.value=result;form.requestSubmit()
-  }catch{if(current())note.textContent='Barkod okunamadı. Numarayı yazabilir veya tekrar çekebilirsin.'}
+  }catch{if(current()&&attempt===request)note.textContent='Barkod okunamadı. Numarayı yazabilir veya tekrar çekebilirsin.'}
  })
  let request=0
+ code.oninput=()=>{code.value=code.value.replace(/[\s-]/g,'');request++}
  form.onsubmit=async e=>{
   e.preventDefault()
   const id=code.value,seq=++request
+  if(!validBarcode(id)){note.textContent='Barkod numarasını kontrol et. Rakam sayısı veya son kontrol rakamı hatalı.';return}
   note.textContent='Ürün aranıyor…'
   const controller=new AbortController(),clock=setTimeout(()=>controller.abort(),12000)
   try{
@@ -158,12 +187,23 @@ function barcodePage(i){
   finally{clearTimeout(clock)}
  }
 }
-function productData(p){
+function nutritionValues(p){
  const n=p?.nutriments||{}
- return [p?.product_name_tr||p?.product_name||'',...['energy-kcal','proteins','carbohydrates','fat'].map(k=>{
-  const v=n[k+'_100g']
-  return v!==''&&v!=null&&Number.isFinite(+v)&&+v>=0?round(+v*100)/100:''
- })]
+ const read=key=>{
+  const v=n[key]
+  return v!==''&&v!=null&&Number.isFinite(+v)&&+v>=0?+v:null
+ }
+ function values(suffix){
+  const kj=read('energy-kj'+suffix)??read('energy'+suffix)
+  const kcal=read('energy-kcal'+suffix)??(kj===null?null:kj/4.184)
+  return [kcal,...['proteins','carbohydrates','fat'].map(k=>read(k+suffix))].map(v=>v===null?'':round(v*100)/100)
+ }
+ const normal=values('_100g'),prepared=values('_prepared_100g')
+ const usePrepared=normal.every(v=>v==='')&&prepared.some(v=>v!=='')
+ return {prepared:usePrepared,values:usePrepared?prepared:normal}
+}
+function productData(p){
+ return [p?.product_name_tr||p?.product_name||'',...nutritionValues(p).values]
 }
 function measure(value,unit,text){
  const units={g:['g',1],kg:['g',1000],mg:['g',.001],ml:['ml',1],cl:['ml',10],l:['ml',1000]}
@@ -177,13 +217,16 @@ function measure(value,unit,text){
 }
 function labelPage(i,p,barcode='',edited){
  const [name,k,pr,c,f]=productData(p)
+ const nutrition=nutritionValues(p)
+ const missing=nutrition.values.map((v,j)=>v===''?['kalori','protein','karbonhidrat','yağ'][j]:'').filter(Boolean)
+ const info=nutrition.prepared?'Veritabanında hazırlanmış ürün değerleri var. Paketinle karşılaştır.':'Paket miktarını ve etiketi kontrol et.'
  const net=measure(p?.product_quantity,p?.product_quantity_unit,p?.quantity)
  const serving=measure(p?.serving_quantity,p?.serving_quantity_unit,p?.serving_size)
  const x=edited||{foodName:name,k,pr,c,f,basis:net.unit||serving.unit||'g',net:net.value||'',ref:100}
  const packageURL=[p?.image_front_small_url,p?.image_small_url,p?.image_front_thumb_url].find(validPackageURL)
  const amount=(title,key,max)=>field(title,key,x[key],num(0,max,.01))
  mealWindow('Ürün Etiketi',(packageURL?row(entryImage({packageURL}),'<div class="grow">'+esc(name)+'<small>Open Food Facts</small></div>'):'')+
- '<p>'+(p?'Paket miktarını ve etiketi kontrol et.':barcode?'Ürün bulunamadı. Etiketteki değerleri gir.':'Ambalajdaki değerleri gir.')+'</p><form id="productForm">'+
+ '<p>'+(p?info+(missing.length?' Eksik veri: '+missing.join(', ')+'.':''):barcode?'Ürün bulunamadı. Etiketteki değerleri gir.':'Ambalajdaki değerleri gir.')+'</p><form id="productForm">'+
  field('Ürün Adı','foodName',x.foodName,'type="text" maxlength="180" pattern=".*\\S.*"')+
  row(field('Net Paket Miktarı','net',x.net,num(.01,5000,.01)+' placeholder="Örn. 30"').replace('input required','input'),
  '<label>Birim<select name="basis"><option value="g">Gram</option><option value="ml" '+(x.basis==='ml'?'selected':'')+'>Mililitre</option></select></label>')+
