@@ -200,6 +200,11 @@ body.progress{min-height:100vh}
 #guessNote,#lookup+small{margin:12px 0}
 #modal a{color:inherit}
 #modal h2{overflow-wrap:anywhere}
+.packChoices{display:flex;gap:6px;margin:15px 0}
+.packChoices button{flex:1;padding:12px 4px;background:#eef1e8;font-size:13px}
+.packChoices button[aria-pressed=true]{background:#183e32;color:white}
+.packChoices button[aria-pressed=true] small{color:#d9efdf}
+#nutritionDetails{margin:14px 0}#nutritionDetails summary{padding:10px 0;font-weight:600}
 </style>
 <header><strong>Fitté</strong><div id="profile"></div></header><main id="app"></main><dialog id="modal"></dialog><dialog id="restDialog" aria-labelledby="restTitle">
 <div class="row"><h2 id="restTitle">Set Arası</h2><button class="soft" aria-label="Kapat" onclick="document.getElementById('restDialog').close()">✕</button></div>
@@ -973,4 +978,4 @@ function begin(button){
  setTimeout(()=>{render();app.animate?.([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260})},matchMedia('(prefers-reduced-motion: reduce)').matches?0:300)
 }
 welcome()
-</script><script src="food-entry.js?v=plate2"></script></html>
+</script><script src="food-entry.js?v=pack1"></script></html>
