@@ -125,7 +125,24 @@ const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 let fit=false,day=null,when=today(),draft,meal
 function save(next=render){try{if(s.p&&s.joined)syncJournal();localStorage.setItem(key,JSON.stringify(s))}catch{alert('Kayıt yapılamadı. Tarayıcı depolamasını kontrol et.');return}next()}
 function page(html){app.innerHTML=html;window.scrollTo(0,0)}
-function profileFields(p){return field('Adın','person',p.person)+row(field('Yaş','age',p.age,num(19,78)),'<label>Cinsiyet<select required name="sex"><option value="">Seç</option><option '+(p.sex=='Kadın'?'selected':'')+'>Kadın</option><option '+(p.sex=='Erkek'?'selected':'')+'>Erkek</option></select></label>')+row(field('Boy (cm)','height',p.height,num(120,240,.1)),field('Kilo (kg)','weight',p.weight,num(35,300,.1)))+field('Haftalık Antrenman Sayısı','freq',p.freq,num(0,21))}
+const dailyActivity=['Çoğunlukla oturuyorum','Gün içinde hareketliyim','Fiziksel iş yapıyorum']
+function activityField(p){
+ return '<label>Antrenman Dışı Hareket<select name="activity">'+dailyActivity.map((label,i)=>'<option value="'+i+'" '+(i===Number(p.activity||0)?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'
+}
+function activityFactor(p){
+ const f=Number(p.freq)
+ const band=f===0?0:f<=2?1:f<=5?2:3
+ const levels=[[1.2,1.375,1.55,1.65],[1.375,1.55,1.725,1.8],[1.55,1.725,1.85,1.9]]
+ return levels[Number(p.activity||0)][band]
+}
+function dailyMacros(k,p,goal){
+ const perKg=Number(p.freq)===0?1.32:goal===1?1.98:1.76
+ const protein=round(Number(p.weight)*perKg)
+ const fat=round(k*.30/9)
+ const carbs=round((k-protein*4-fat*9)/4)
+ return [k,protein,carbs,fat]
+}
+function profileFields(p){return field('Adın','person',p.person)+row(field('Yaş','age',p.age,num(19,78)),'<label>Cinsiyet<select required name="sex"><option value="">Seç</option><option '+(p.sex=='Kadın'?'selected':'')+'>Kadın</option><option '+(p.sex=='Erkek'?'selected':'')+'>Erkek</option></select></label>')+row(field('Boy (cm)','height',p.height,num(120,240,.1)),field('Kilo (kg)','weight',p.weight,num(35,300,.1)))+field('Haftalık Antrenman Sayısı','freq',p.freq,num(0,21))+activityField(p)}
 const avatars=['🦁','🐯','🐺','🦊','🐼','🐨','🐸','🦉','🦋','🦅','🐬','🐱','💪','🏋️','🏃','🚴']
 const avatar=p=>avatars[p.icon]||avatars[0]
 function firstDay(){
@@ -143,7 +160,7 @@ function profilePage(edit=false){
  tabs.style.display='none'
  $('profile').innerHTML=btn(edit?'Vazgeç':'← Geri',edit?'profilePage()':'render()')
  const info=(name,value)=>'<div><small>'+name+'</small>'+esc(value)+'</div>'
- const details=info('Yaş',p.age)+info('Cinsiyet',p.sex)+info('Boy',p.height+' cm')+info('Kilo',p.weight+' kg')+info('Haftalık Antrenman',p.freq+' kez')+info('Hedef',goals[p.goal])+(p.change?info('Kilo ve Süre',fmt(+p.change)+' kg · '+p.weeks+' hafta')+info('Hedef Kilo',fmt(p.endWeight)+' kg'):'')
+ const details=info('Yaş',p.age)+info('Cinsiyet',p.sex)+info('Boy',p.height+' cm')+info('Kilo',p.weight+' kg')+info('Haftalık Antrenman',p.freq+' kez')+info('Günlük Hareket',dailyActivity[Number(p.activity||0)])+info('Hedef',goals[p.goal])+(p.change?info('Kilo ve Süre',fmt(+p.change)+' kg · '+p.weeks+' hafta')+info('Hedef Kilo',fmt(p.endWeight)+' kg'):'')
  const icons=avatars.map((v,i)=>'<label><input type="radio" name="icon" value="'+i+'" '+(i===Number(p.icon??0)?'checked':'')+'><span>'+v+'</span></label>').join('')
  page('<em>'+(edit?'Profili Düzenle':'Profilim')+'</em><div class="person"><div id="portrait">'+avatar(p)+'</div><h1>'+esc(p.person)+'</h1></div>'+
  (edit?'<form id="editProfile"><section><label>Profil Fotoğrafı</label><div class="icons">'+icons+'</div>'+profileFields(p)+'<label>Hedef<select name="goal">'+goals.map((g,i)=>'<option value="'+i+'" '+(i===+p.goal?'selected':'')+'>'+g+'</option>').join('')+'</select></label><div id="planEdit">'+planFields(p,p.goal)+'</div><p role="alert" id="planError"></p>'+submit('Değişiklikleri Kaydet')+'</section></form>':
@@ -153,7 +170,7 @@ function profilePage(edit=false){
  form.oninput=e=>{
   if(!form.elements.endWeight)return
   const data=Object.fromEntries(new FormData(form))
-  if(['weight','endWeight','age','freq','height','sex'].includes(e.target.name))suggestWeeks(form,data,data.goal)
+  if(['weight','endWeight','age','freq','height','sex','activity'].includes(e.target.name))suggestWeeks(form,data,data.goal)
   $('planError').textContent=calculate(Object.fromEntries(new FormData(form)),+data.goal)||''
  }
  form.onchange=e=>{if(e.target.name==='goal'){$('planEdit').innerHTML=planFields(p,e.target.value);$('planError').textContent=''}if(e.target.name==='icon')$('portrait').textContent=avatars[e.target.value]}
@@ -212,8 +229,8 @@ function summary(p){
 }
 function calculate(p,i,suggest=false){
  if(suggest)delete p.weeks
- const f=+p.freq,rest=10*p.weight+6.25*p.height-5*p.age+(p.sex==='Kadın'?-161:5)
- const base=round(rest*(f===0?1.2:f<=2?1.375:f<=4?1.55:1.725))
+ const rest=10*p.weight+6.25*p.height-5*p.age+(p.sex==='Kadın'?-161:5)
+ const base=round(rest*activityFactor(p))
  let delta=0
  if(i!==2){
   const sign=i===0?1:-1
@@ -236,7 +253,9 @@ function calculate(p,i,suggest=false){
   if(!delta)return 'Bu değişim hesaplanamayacak kadar küçük. Süreyi kontrol et.'
  }else{delete p.endWeight;delete p.change;delete p.weeks}
  const k=base+delta
- p.goal=i;p.base=base;p.delta=delta;p.target=[k,round(k*.25/4),round(k*.45/4),round(k*.30/9)]
+ const macros=dailyMacros(k,p,i)
+ if(macros[2]<0)return 'Kalori hedefi protein ve yağ miktarını karşılamıyor. Süreyi uzat veya hedefini gözden geçir.'
+ p.goal=i;p.base=base;p.delta=delta;p.target=macros
 }
 function preview(i){
  const error=calculate(draft,i)
