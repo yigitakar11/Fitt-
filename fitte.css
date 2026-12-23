@@ -172,11 +172,11 @@ svg{display:block;flex:none}
 .liftRow em{display:inline-block;margin:14px 0 5px;color:var(--sub);font-size:10px}
 .liftRow .row:has(em) .soft{padding:3px 12px}
 .dose{max-width:42%;text-align:right;color:var(--accent)}
-.fit .watch{padding:18px;margin:18px 0;background:#030303;border:1px solid #798eb274;box-shadow:inset 0 2px 1px #fff1,0 10px 24px #0a15373b}
+.fit .watch{padding:14px 18px;margin:16px 0;background:#030303;border:1px solid #798eb274;box-shadow:inset 0 2px 1px #fff1,0 10px 24px #0a15373b}
 .watch em{display:flex;align-items:center;justify-content:center;gap:9px;color:#b4d9df}
 .watch em:before{content:'';width:7px;height:7px;background:#ff3939;border-radius:50%;box-shadow:0 0 10px #ff3131}
-.watchFace{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px auto 18px}
-#clock{width:min(72%,285px)}
+.watchFace{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px auto 14px}
+#clock{width:min(60%,238px)}
 .watch .restOpen{flex:none;padding:0;width:46px;height:46px;background:#ffffff10;border:1px solid #ffffff30;font-size:23px}
 .watch .restOpen.running{box-shadow:0 0 14px #ff303055;border-color:#ff4141}
 #restDialog{background:#030303;border:1px solid #ffffff30;color:#fff}
@@ -282,3 +282,21 @@ summary{cursor:pointer;color:var(--accent)}
 .weightPanel>strong{display:block;margin-top:6px}
 .weightRecord{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
 .weightRecord button{padding:10px}
+.weightArchive{margin-top:12px}
+.weightArchive summary{justify-content:center}
+.weightArchive:not([open]) summary span:last-child,.weightArchive[open] summary span:first-child{display:none}
+.programPhoto{flex:none;width:clamp(54px,16vw,76px);aspect-ratio:1;border-radius:13px;background:url("program-photos.png") 0 0/200% 200% no-repeat}
+.programPhoto.cat1{background-position:100% 0}
+.programPhoto.cat2{background-position:0 100%}
+.programPhoto.cat3{background-position:100% 100%}
+.liftGraph>strong{font-size:32px;letter-spacing:-.05em}
+#liftScroll{overflow-x:auto;margin:12px 0;scrollbar-width:thin}
+.liftDots{display:flex;background:repeating-linear-gradient(to top,transparent 0 41px,var(--line) 41px 42px) 0 0/100% 168px no-repeat}
+.liftDots button{position:relative;flex:1;height:202px;padding:0;color:var(--accent)}
+.liftDots button[aria-pressed=true]{background:#bc92ff12;color:var(--blue)}
+.liftDots span,.liftDots small{position:absolute;left:0;right:0;text-align:center}
+.liftDots span:after{content:'';display:block;width:11px;height:11px;margin:5px auto 0;background:currentColor;border-radius:50%;box-shadow:0 0 0 4px #c6a5ff22}
+.liftDots small{bottom:5px;font-size:12px}
+#liftInfo{padding-top:14px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#liftInfo strong{display:block;margin:5px 0 8px}
+#liftInfo div{font-size:14px;color:var(--sub)}

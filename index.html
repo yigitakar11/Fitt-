@@ -19,7 +19,7 @@ const spoon=[9,5.6,9,3,8,15,15.5,14,8,9,7,9,10,11,9,10,10,12,10,11,8,10,13.5,14,
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('tr-TR')
 function piece(id){
  const known={0:[50,'yumurta'],2:[30,'dilim'],3:[30,'dilim'],4:[4,'zeytin'],7:[118,'muz'],8:[180,'elma'],9:[1.2,'badem'],10:[4,'ceviz içi'],19:[120,'domates'],20:[100,'salatalık'],21:[150,'patates'],23:[140,'avokado içi'],25:[15,'dilim'],26:[50,'bar'],27:[30,'ölçek'],31:[12,'çilek'],32:[2,'yaban mersini'],35:[5,'kare'],61:[60,'havuç'],62:[180,'kabak'],63:[200,'patlıcan'],65:[100,'biber'],66:[18,'mantar'],67:[110,'soğan']}
- return known[pics[id]]||[100,'porsiyon']
+ return extraFoods[id]?.unit||packs[id]||known[pics[id]]||[100,'porsiyon']
 }
 const portion=(id,q,unit,w)=>Number((q*(unit==='spoon'?spoon[id]:unit==='piece'?Number(w):1)).toFixed(2))
 const pics=foods.map((_,i)=>i),groups=foods.map(()=>0)
@@ -83,7 +83,39 @@ pair(68,5,'Taze fasulye',[31,1.8,7,.2,7],[35,1.9,8,.3,9])
 pair(69,5,'Beyaz lahana',[25,1.3,6,.1,5],[23,1.3,5,.1,10])
 pair(70,5,'Mısır',[86,3,19,1.4,10],[96,3.4,21,1.5,11])
 pair(71,5,'Marul',[15,1.4,3,.2,3])
+// 100 g veya sütlerde 100 ml için kcal, protein, karbonhidrat ve yağ.
+const firstMarketId=foods.length,packs={}
+function market(pic,name,size,k,p,c,f){
+ const milk=pic===6
+ packs[foods.length]=[size,milk?'şişe':pic===26?'bar':'kase']
+ addVariant(pic,6,name+' · '+size+(milk?' ml':' g'),[k,p,c,f,pic===26?10:15])
+}
+market(6,'Pınar Protein Süt Kakaolu',500,49,5.2,6.5,.3)
+market(6,'Pınar Protein Süt Kahveli',500,48,5.2,6.1,.3)
+market(6,'Pınar Protein Süt Çilekli',500,47,5.2,5.9,.3)
+market(6,'Pınar Protein Süt Pro+ Vanilya',500,48,5.2,6.1,.3)
+market(5,'Activia Kayısılı Yoğurt',100,66,3.4,9.7,1.4)
+market(5,'Activia Orman Meyveli Yoğurt',100,61,3.4,8.6,1.5)
+market(5,'Activia Çilekli Yoğurt',100,65,3.3,9.8,1.4)
+market(5,'Activia Kırmızı Meyveli Yoğurt',140,99,4.1,13,2.7)
+market(5,'Activia Kayısılı Yoğurt',125,65,3.5,8.7,1.8)
+market(26,'Züber Kakao Parçacıklı Protein Bar',35,325,14,56,8)
+market(26,'Züber Kakaolu Protein Bar',40,354,25,36,8.9)
+market(26,'Züber Bademli Protein Bar',40,360,25,34,9.6)
+market(26,'Uniq2go Peanut XXL Protein Bar',67,368,29.2,34.9,10.8)
+market(26,'Uniq2go Power Protein Bar',50,350,30.1,37.8,6)
+market(26,'Uniq2go Crunchy Fıstık Ezmeli Protein Bar',40,373,25.4,36,11.5)
+market(26,'Uniq2go Choco Light Protein Bar',50,325,19.6,49.4,2.8)
+market(26,'Uniq2go Chocodark Fındıklı Protein Bar',38,367,19.6,38.1,12.2)
 function thumb(id){
+ if(packs[id]){
+  const product=id-firstMarketId
+  return '<img class="thumb" loading="lazy" alt="" style="background:white;object-fit:contain" src="products/'+product+(product===1?'.png':'.jpg')+'">'
+ }
+ if(extraFoods[id]){
+  const n=extraFoods[id].photo
+  return '<span class="thumb" aria-hidden="true" style="background-image:url(catalog-'+Math.floor(n/36)+'.png);background-position:'+n%6*20+'% '+Math.floor(n%36/6)*20+'%"></span>'
+ }
  const n=pics[id]
  return '<span class="thumb" aria-hidden="true" style="background-image:url('+(n>=36?'ana-besinler':'besinler')+'.png);background-position:'+n%6*20+'% '+Math.floor(n%36/6)*20+'%"></span>'
 }
@@ -118,6 +150,12 @@ function profilePage(edit=false){
  '<article><div class="stats">'+info('Fitté ile',membershipDays()+' gün')+info('Günlük Kalori İhtiyacı',p.target[0]+' kcal')+'</div><hr>'+row(...macro.map((m,i)=>info(m,p.target[i+1]+' g')))+'</article><section><div class="stats">'+details+'</div><hr><div class="editRow"><small>'+(s.estimated?'Tahmini Başlangıç':'Başlangıç')+'<br>'+s.joined.split('-').reverse().join('.')+'</small>'+btn('✎ Düzenle','profilePage(true)','primary')+'</div></section>'))
  if(!edit)return
  const form=$('editProfile')
+ form.oninput=e=>{
+  if(!form.elements.endWeight)return
+  const data=Object.fromEntries(new FormData(form))
+  if(['weight','endWeight','age','freq','height','sex'].includes(e.target.name))suggestWeeks(form,data,data.goal)
+  $('planError').textContent=calculate(Object.fromEntries(new FormData(form)),+data.goal)||''
+ }
  form.onchange=e=>{if(e.target.name==='goal'){$('planEdit').innerHTML=planFields(p,e.target.value);$('planError').textContent=''}if(e.target.name==='icon')$('portrait').textContent=avatars[e.target.value]}
  form.onsubmit=e=>{
   e.preventDefault()
@@ -140,12 +178,21 @@ $('intro').onsubmit=e=>{e.preventDefault();draft=Object.fromEntries(new FormData
 function choose(){stage(2);page('<em>Hedef Seçimi</em><h1>Hedefin Ne?</h1>'+goals.map((g,i)=>btn(g,'plan('+i+')','choice')).join('')+btn('← Profil','setup(true)'))}
 function planFields(p,i){
  if(+i===2)return ''
- return row(field(+i===0?'Alınacak Kilo Hedefi (kg)':'Verilecek Kilo Hedefi (kg)','change',p.change??'',num(.1,200,.1)),field('Süre (hafta)','weeks',p.weeks??'',num(1,520)))+'<small>Mevcut kilondan başlayarak hesaplanır. Hamilelik ve emzirme döneminde kullanma.</small>'
+ const same=+p.goal===+i
+ return row(field('Hedef Kilo (kg)','endWeight',same?p.endWeight:'',num(35,300,.1)),field('Süre (hafta)','weeks',same?p.weeks:'',num(1,520)))+'<small id="suggestion"></small>'
+}
+function suggestWeeks(form,p,i){
+ const {endWeight,weeks}=form.elements
+ if(!endWeight)return
+ const test={...p,endWeight:endWeight.value}
+ calculate(test,+i,true)
+ weeks.value=test.weeks??''
+ $('suggestion').textContent=test.weeks?'Önerilen süre · '+test.weeks+' hafta':''
 }
 function plan(i){
  if(i===2)return preview(i)
  stage(3,4)
- page('<em>'+goals[i]+'</em><h1>Hedefini Planla</h1><p>Şu an '+fmt(+draft.weight)+' kg · Ne kadar sürede kaç kilo '+(i?'vermek':'almak')+' istiyorsun?</p><form id="plan"><section>'+planFields(draft,i)+'<p id="pace" aria-live="polite"></p>'+submit('Planımı Hesapla →')+'</section></form>'+btn('← Hedefler','choose()'))
+ page('<em>'+goals[i]+'</em><h1>Hedefini Planla</h1><p>Şu an '+fmt(+draft.weight)+' kg · Hedef kilonu gir.</p><form id="plan"><section>'+planFields(draft,i)+'<p id="pace" aria-live="polite"></p>'+submit('Planımı Hesapla →')+'</section></form>'+btn('← Hedefler','choose()'))
  const form=$('plan')
  function check(){
   let p={...draft,...Object.fromEntries(new FormData(form))}
@@ -153,25 +200,37 @@ function plan(i){
   $('pace').textContent=error||summary(p)
   return error?null:p
  }
- form.oninput=check
+ form.oninput=e=>{
+  if(e.target.name==='endWeight')suggestWeeks(form,draft,i)
+  check()
+ }
  form.onsubmit=e=>{e.preventDefault();let p=check();if(p){draft=p;preview(i)}}
- if(draft.change)check()
+ if(form.elements.endWeight.value)check()
 }
 function summary(p){
  return fmt(+p.change)+' kg · '+p.weeks+' hafta · '+fmt(p.change/p.weeks)+' kg/hafta · Hedef '+fmt(p.endWeight)+' kg'
 }
-function calculate(p,i){
+function calculate(p,i,suggest=false){
+ if(suggest)delete p.weeks
  const f=+p.freq,rest=10*p.weight+6.25*p.height-5*p.age+(p.sex==='Kadın'?-161:5)
  const base=round(rest*(f===0?1.2:f<=2?1.375:f<=4?1.55:1.725))
  let delta=0
  if(i!==2){
-  const kg=+p.change,weeks=+p.weeks,sign=i===0?1:-1
-  if(!(kg>0&&Number.isInteger(weeks)&&weeks>0))return 'Kilo miktarını ve hafta sayısını gir.'
-  p.endWeight=+p.weight+sign*kg
+  const sign=i===0?1:-1
+  if(!p.endWeight)return 'Hedef kilonu gir.'
+  p.endWeight=+p.endWeight
+  const kg=round((p.endWeight-p.weight)*sign*10)/10
+  if(kg<=0)return 'Hedef kilo mevcut kilondan '+(i?'düşük':'yüksek')+' olmalı.'
+  if(kg>200||p.endWeight<35||p.endWeight>300)return 'Hedef kilo izin verilen aralığın dışında.'
+  p.change=kg
   if(i===1&&p.endWeight/(p.height/100)**2<18.5)return 'Hedef Kilo düşük BKİ aralığında. Hedefini bir sağlık uzmanıyla değerlendir.'
-  const limit=i===1?Math.min(750,base-Math.max(1200,Math.ceil(rest))):750
+  const limit=i===1?Math.min(1000,base-Math.max(1200,Math.ceil(rest))):1000
   if(limit<=0)return 'Bu bilgilerle otomatik plan oluşturulamıyor. Bir diyetisyene danış.'
+  if(suggest)p.weeks=Math.min(520,Math.ceil(kg*7700/(7*Math.min(limit,i===0?500:750))))
+  const weeks=+p.weeks
+  if(!Number.isInteger(weeks)||weeks<1||weeks>520)return '1 ile 520 arasında tam hafta gir.'
   const minWeeks=Math.ceil(kg*7700/(7*limit))
+  if(minWeeks>520)return 'Bu hedef 520 haftayı aşıyor. Hedef kilonu değiştir.'
   if(weeks<minWeeks)return 'Bu hedef için en az '+minWeeks+' hafta seç veya kilo miktarını azalt. Günlük değişim sınırı '+limit+' kcal.'
   delta=sign*round(kg*7700/(weeks*7))
   if(!delta)return 'Bu değişim hesaplanamayacak kadar küçük. Süreyi kontrol et.'
@@ -186,7 +245,7 @@ function preview(i){
  stage(i===2?3:4,i===2?3:4)
  page('<em>Beslenme Planı</em><h1>Günlük Hedefin</h1><article>'+goals[i]+'<br><b>'+k+'</b> kcal<hr>'+row(...macro.map((m,j)=>'<div><small>'+m+'</small>'+p.target[j+1]+' g</div>'))+'</article>'+
  (i===2?'':'<section>'+summary(p)+'<hr>Koruma İhtiyacı '+p.base+' kcal/gün<br>Günlük '+(i?'Açık ':'Fazla ')+Math.abs(p.delta)+' kcal</section>')+
- '<p>Mifflin–St Jeor ve aktivite düzeyine göre tahmini hesaplama. Tıbbi öneri değildir.</p>'+btn('Kaydet ve Öğünleri Belirle','s.p=draft;s.weightStart=today();s.joined??=today();fit=false;day=null;when=today();save()','primary')+btn('← Geri',i===2?'choose()':'plan('+i+')'))
+ '<p>Mifflin yöntemine göre hesaplanmıştır.</p>'+btn('Kaydet ve Öğünleri Belirle','s.p=draft;s.weightStart=today();s.joined??=today();fit=false;day=null;when=today();save()','primary')+btn('← Geri',i===2?'choose()':'plan('+i+')'))
 }
 let measuring=false,progress=false,workChart=false,weekStart='',selectedDay=''
 function switchTab(f){
@@ -239,28 +298,92 @@ function weeklyData(start){
  }
  return days
 }
+let selectedLift=''
+function progressModes(){
+ return '<div class="modes">'+btn('Diyet','workChart=false;showProgress()',workChart?'':'chosen')+btn('Antrenman','workChart=true;showProgress()',workChart?'chosen':'')+'</div>'
+}
+function liftSeries(){
+ const series=new Map()
+ for(const d of s.days){
+  const keys=d.moves.map(move=>{
+   const name=move.replace(/^(?:\d+\. Tur|Alt Karın|Üst Karın|Yan Karın) · /i,'').replace(/ \(her yan\)$/i,'').trim()
+   const key=normalizeFood(name).replace(/\s+/g,' ')
+   if(!series.has(key))series.set(key,{key,name,points:[]})
+   return key
+  })
+  for(const h of d.history){
+   const time=Number(h.ended??(Number(h.start)+Number(h.time||0)))
+   const session=new Map()
+   for(const set of h.sets){
+    const key=keys[set.j]
+    if(!key||set.kg==null||String(set.kg).trim()===''||!Number.isFinite(+set.kg))continue
+    if(!session.has(key))session.set(key,[])
+    session.get(key).push(set)
+   }
+   for(const [key,sets] of session){
+    const kg=sets.reduce((max,set)=>Math.max(max,+set.kg),0)
+    const title=[s.plans?.[d.plan],d.name].filter(Boolean).join(' · ')
+    series.get(key).points.push({time,title,kg,sets})
+   }
+  }
+ }
+ for(const item of series.values())item.points.sort((a,b)=>a.time-b.time)
+ return Array.from(series.values()).sort((a,b)=>a.name.localeCompare(b.name,'tr'))
+}
+function showLiftChart(){
+ const items=liftSeries()
+ const active=items.find(m=>m.key===selectedLift)||items.find(m=>m.points.length)||items[0]
+ selectedLift=active?.key||''
+ const points=active?.points||[]
+ const recent=weeklyData(plusDays(today(),-6)).reduce((n,d)=>n+d.workouts.length,0)
+ const header='<em>Hareket Takibi</em><h1>Antrenman Grafiği</h1>'+progressModes()
+ const note='<small>Son 7 günde '+recent+' antrenman tamamladın.</small>'
+ if(!active)return page(header+'<section>Henüz hareket yok.<p>Bir program seç veya kendi planını oluştur.</p>'+btn('Fitness’a Git','switchTab(1)','primary')+'</section>'+note)
+ const select='<label>Hareket<select id="liftChoice">'+items.map((m,i)=>'<option value="'+i+'" '+(m===active?'selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></label>'
+ const peak=points.reduce((best,p)=>Math.max(best,p.kg),0)
+ const top=Math.max(1,peak)
+ const chart=points.length?'<section class="liftGraph"><small>En yüksek ağırlık</small><strong>'+fmt(peak)+' kg</strong><small>'+points.length+' seans · Her nokta o seansın en ağır seti</small>'+
+ '<div id="liftScroll"><div class="liftDots" style="min-width:'+points.length*76+'px">'+points.map((p,i)=>{
+  const key=date(new Date(p.time))
+  return '<button aria-label="'+esc(shortDay(key)+' · '+fmt(p.kg)+' kg · '+p.title)+'" aria-pressed="false"><span style="bottom:'+(p.kg/top*126+36)+'px">'+fmt(p.kg)+'</span><small>'+shortDay(key)+'</small></button>'
+ }).join('')+'</div></div><div id="liftInfo" aria-live="polite"></div></section>':
+ '<section>Bu hareket için ağırlık kaydı yok.<p>Antrenmanda sete kg ekleyip antrenmanı bitirdiğinde burada görünecek.</p></section>'
+ page(header+select+chart+note)
+ $('liftChoice').onchange=e=>{selectedLift=items[+e.target.value].key;showLiftChart()}
+ if(!points.length)return
+ const buttons=$('liftScroll').querySelectorAll('button')
+ function inspect(i){
+  const p=points[i]
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  $('liftInfo').innerHTML='<small>'+finishedLabel({ended:p.time})+' · '+(i+1)+'. seans</small><strong>'+esc(p.title)+'</strong>'+p.sets.map(x=>'<div>'+esc(recordText(x))+'</div>').join('')
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>inspect(i))
+ inspect(points.length-1)
+ $('liftScroll').scrollLeft=$('liftScroll').scrollWidth
+}
 function showProgress(){
  document.body.className=workChart?'fit progress':'progress'
  const now=today()
- const recent=workChart?weeklyData(plusDays(now,-6)).reduce((sum,d)=>sum+d.workouts.length,0):0
+ if(workChart)return showLiftChart()
  if(!weekStart){weekStart=monday(now);selectedDay=now}
  const days=weeklyData(weekStart),first=monday(s.joined),last=monday(now)
  const names=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz']
- const scale=workChart?Math.max(1,...days.map(x=>x.workouts.length)):Math.max(120,...days.map(x=>x.ratio||0))
- const subtitle=workChart?'Tamamlanan antrenmanlar':'Alınan kalori / günlük hedef'
+ const scale=Math.max(120,...days.map(x=>x.ratio||0))
+ const subtitle='Alınan kalori / günlük hedef'
  const bars=days.map((x,i)=>{
-  const value=workChart?x.workouts.length:x.ratio
-  const label=!x.valid?'':workChart?(value||'–'):value===null?(x.calories===null?'–':'•'):'%'+value
+  const value=x.ratio
+  const label=!x.valid?'':value===null?(x.calories===null?'–':'•'):'%'+value
   return '<button type="button" class="barDay" aria-pressed="'+(x.key===selectedDay)+'" '+(x.valid?'':'disabled')+' onclick="pickDay('+i+')"><span>'+label+'</span><span class="track"><span style="height:'+((value||0)*100/scale)+'%"></span></span>'+names[i]+'<small>'+Number(x.key.slice(-2))+'</small></button>'
  }).join('')
  const navWeek=(delta,disabled)=>'<button aria-label="'+(delta<0?'Önceki':'Sonraki')+' hafta" '+(disabled?'disabled':'')+' onclick="chooseWeek(plusDays(weekStart,'+delta+'))">'+(delta<0?'‹':'›')+'</button>'
- page('<em>Haftalık Takip</em><h1>'+(workChart?'Antrenman Grafiği':'Beslenme Grafiği')+'</h1><div class="weekNav">'+navWeek(-7,weekStart<=first)+
+ page('<em>Haftalık Takip</em><h1>'+'Beslenme Grafiği'+'</h1><div class="weekNav">'+navWeek(-7,weekStart<=first)+
  '<label>'+shortDay(weekStart)+' – '+shortDay(days[6].key)+' '+days[6].key.slice(0,4)+' ▾<input aria-label="Haftadan bir tarih seç" type="date" min="'+s.joined+'" max="'+now+'" value="'+selectedDay+'" onchange="chooseWeek(this.value)" onclick="this.showPicker?.()"></label>'+navWeek(7,weekStart>=last)+'</div>'+
- '<div class="modes">'+btn('Diyet','workChart=false;showProgress()',workChart?'':'chosen')+btn('Antrenman','workChart=true;showProgress()',workChart?'chosen':'')+'</div>'+
- '<section class="graph"><small>'+subtitle+'</small><div class="bars">'+bars+(workChart?'':'<div class="goalLine" style="bottom:calc(54px + '+(140*100/scale)+'px)"></div>')+'</div>'+
- '<small>'+(workChart?'Son 7 günde '+recent+' antrenman tamamladın.':'Kesikli çizgi %100 hedefi gösterir. %100 üzeri, hedefi aştığın günlerdir.')+'</small></section><section id="dayDetail"></section>')
+ progressModes()+
+ '<section class="graph"><small>'+subtitle+'</small><div class="bars">'+bars+('<div class="goalLine" style="bottom:calc(54px + '+(140*100/scale)+'px)"></div>')+'</div>'+
+ '<small>'+('Kesikli çizgi %100 hedefi gösterir. %100 üzeri, hedefi aştığın günlerdir.')+'</small></section><section id="dayDetail"></section>')
  pickDay(days.findIndex(x=>x.key===selectedDay),days)
 }
+
 function pickDay(i,days=weeklyData(weekStart)){
  const x=days[i]
  if(!x?.valid)return
@@ -269,13 +392,12 @@ function pickDay(i,days=weeklyData(weekStart)){
  const input=document.querySelector('.weekNav input')
  if(input)input.value=x.key
  let detail=''
- if(workChart)detail=x.workouts.map(({name,h})=>'<hr>'+esc(name)+'<small>'+sessionSummary(h)+' · '+elapsedLabel(h)+'</small>').join('')||'<p>Tamamlanan antrenman yok.</p>'
- else if(x.calories===null)detail='<p>Öğün kaydı yok.</p>'
+ if(x.calories===null)detail='<p>Öğün kaydı yok.</p>'
  else{
   const diff=x.calories-x.target
   detail='<h2>'+x.calories+(x.target?' / '+x.target:'')+' kcal</h2><small>'+(!x.target?'Bu tarih için hedef kaydı yok.':!diff?'Hedefe ulaştın.':Math.abs(diff)+' kcal '+(diff>0?'hedef üzerinde':'hedef altında'))+'</small>'
  }
- if(!workChart&&x.protein!==null){
+ if(x.protein!==null){
   const gap=round((x.protein-x.proteinTarget)*10)/10
   detail+='<hr><div class="proteinLine">Protein · '+fmt(x.protein)+' g'+(x.proteinTarget!=null?' / '+fmt(x.proteinTarget)+' g':'')+'</div><small>'+
    (x.proteinTarget==null?'Bu günün protein hedefi kaydedilmemiş.':gap===0?'Protein hedefine ulaştın.':fmt(Math.abs(gap))+' g '+(gap>0?'hedef üzerinde':'hedef altında'))+'</small>'
@@ -293,7 +415,7 @@ function glyph(name,size=22){
  const paths={
   scale:'M5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 5 3M7 9Q12 4 17 9M12 12L15 8',
   diet:'M4 3v5q0 3 3 3t3-3V3M7 3v18M18 21V3q-5 4-4 11h4',
-  lift:'M3 9v6m3-9v12M9 9v6M15 9v6m3-9v12m3-9v6M9 12h6M3 12h3m12 0h3',
+  lift:'M2 12h2m3 0h10m3 0h2M4 7h3v10H4zM17 7h3v10h-3zM2 10v4m20-4v4',
   chart:'M3 20h18M6 16v-4m6 4V7m6 9V3',
   plus:'M5 12h14M12 5v14',arrow:'M4 12h16m-7-7 7 7-7 7',next:'m9 5 7 7-7 7',
   cal:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2',
@@ -461,7 +583,7 @@ function showMeasurements(){
  '<small>'+(points.length?'Son ölçüm · '+dateText(latest)+' · '+(delta>0?'+':'')+fmt(delta)+' kg':'Henüz ölçüm yok. Başlangıç kilon gösteriliyor.')+'</small>'+
  (weeklyWeights?weeklyPlot(weeks,initial,target,+p.weeks):weightChart(start,end,initial,target,points))+'<div class="weightKey">● '+(weeklyWeights?'Haftalık ortalama':'Ölçüm')+' <span>┄ Hedef</span></div><hr>'+summary+'</section>'+
  btn('+ Kilo Kaydet','weightEntry()','primary')+
- (records.length?'<h2>Ölçüm Geçmişi</h2>'+records.reverse().map(([k,v])=>'<div class="weightRecord"><span class="grow">'+dateText(k)+'</span><strong>'+fmt(v)+' kg</strong>'+btn('Düzenle',"weightEntry('"+k+"')")+'</div>').join(''):''))
+ (records.length?'<details class="moveArchive weightArchive"><summary><span>Geçmişi Göster</span><span>Geçmişi Gizle</span> ('+records.length+')</summary>'+records.reverse().map(([k,v])=>'<div class="weightRecord"><span class="grow">'+dateText(k)+'</span><strong>'+fmt(v)+' kg</strong>'+btn('Düzenle',"weightEntry('"+k+"')")+'</div>').join('')+'</details>':''))
  if(weeklyWeights){const scroller=document.getElementById('weekScroll');scroller.scrollLeft=scroller.scrollWidth}
 }
 function selectDate(input){
@@ -572,6 +694,30 @@ const programs=[
  ],[
  {name:'ABS · Karın Serisi',note:'3 odak · 6 hareket',days:[{name:'ABS · Karın Serisi',moves:['Alt Karın · Reverse Crunch','Alt Karın · Dizleri göğse çekme','Üst Karın · Crunch','Üst Karın · Ayak ucuna uzanma','Yan Karın · Topuklara dokunma (her yan)','Yan Karın · Bicycle Crunch (her yan)'],sets:[[2,10],[2,10],[2,12],[2,10],[2,10],[2,10]]}]}
  ]]
+// Kayıtlı şablonlar kategori ve sıra numarasıyla eşleşir. Yeni programları sona ekle.
+programs[0].push(
+ {name:'Koşu ve Yürüyüş',note:'25 dk · Başlangıç · 5 tur',days:[timed('Koşu ve Yürüyüş',
+ ['Rahat yürüyüş',...Array.from({length:5},()=>['Hafif koşu','Tempolu yürüyüş']).flat(),'Yavaş yürüyüş'],
+ [5,...Array.from({length:5},()=>[1,2]).flat(),5])]},
+ {name:'Sabit Tempo Bisiklet',note:'35 dk · Dayanıklılık',days:[timed('Sabit Tempo Bisiklet',['Bisiklet · Isınma','Bisiklet · Konuşabileceğin sabit tempo','Bisiklet · Soğuma'],[5,25,5])]}
+)
+programs[1].push(
+ {name:'Dambılla Tüm Vücut',note:'Tek seans · 7 hareket · Dambıl ve sehpa',days:[
+ lift('Dambılla Tüm Vücut','Goblet Squat|Dumbbell Bench Press|Tek Kol Dambıl Row (her yan)|Romanian Deadlift (dambıl)|Dumbbell Shoulder Press|Hammer Curl|Overhead Triceps Extension (dambıl)')]},
+ {name:'Bacak ve Kalça',note:'2 gün · Günde 7 hareket · Spor salonu',days:[
+ lift('Kalça ve Arka Bacak','Hip Thrust|Romanian Deadlift|Reverse Lunge (her yan)|Leg Curl|Kalça Köprüsü|Standing Calf Raise|Dead Bug (her yan)'),
+ lift('Ön Bacak ve Denge','Squat|Leg Press|Bulgarian Split Squat (her yan)|Leg Extension|Ağırlıksız Split Squat (her yan)|Seated Calf Raise|Reverse Crunch')]}
+)
+programs[2].push(
+ {name:'İp Atlama HIIT',note:'18 dk · 8 tur · 20 sn / 40 sn',days:[circuit('İp Atlama HIIT',['İp Atlama'],8,20,40)]},
+ {name:'Boks HIIT',note:'22 dk · 4 tur · 30 sn / 30 sn',days:[circuit('Boks HIIT',['Gölge Boksu','Tempolu Yana Adım','Ayakta Çapraz Diz Çekme'],4,30,30)]}
+)
+programs[3].push(
+ {name:'Plank Serisi',note:'4 hareket · Süre odaklı',days:[{name:'Plank Serisi',moves:['Plank','Side Plank · Sol','Side Plank · Sağ','High Plank'],seconds:[30,20,20,30]}]},
+ {name:'Karın ve Denge',note:'Başlangıç · 4 hareket',days:[{name:'Karın ve Denge',moves:['Dead Bug (her yan)','Kalça Köprüsü','Topuklara Dokunma (her yan)','Dizleri Göğse Çekme'],sets:[[2,8],[2,12],[2,10],[2,8]]}]},
+ {name:'Oblik ve Rotasyon',note:'Yan karın · 4 hareket · Dambıl',days:[{name:'Oblik ve Rotasyon',moves:['Ayakta Çapraz Diz Çekme (her yan)','Bicycle Crunch (her yan)','Ağırlıklı Russian Twist (her yan)','Topuklara Dokunma (her yan)'],sets:[[3,10],[3,8],[3,8],[3,12]]}]},
+ {name:'Alt Karın Serisi',note:'4 hareket · Ekipmansız',days:[{name:'Alt Karın Serisi',moves:['Reverse Crunch','Yatarak Bacak Kaldırma','Dead Bug (her yan)','Mountain Climber (her yan)'],sets:[[3,10],[3,8],[3,8],[3,12]]}]}
+)
 const targetText=(d,j)=>d.seconds?.[j]?(d.seconds[j]===300?'5 dk':!d.work||d.seconds[j]!==d.work+d.rest?d.seconds[j]+' sn':d.work+' sn çalışma + '+d.rest+' sn aktif dinlenme'):d.minutes?.[j]?d.minutes[j]+' dk':d.sets?.[j]?(d.range?'3 × 8–12':d.sets[j].join(' × '))+' tekrar':''
 function recordText(x){
  const time=x.seconds?fmt(+x.seconds)+' sn':x.minutes?fmt(+x.minutes)+' dk':''
@@ -586,7 +732,7 @@ function categoryCards(){
  return '<div class="routineGrid">'+categories.map((name,i)=>btn('<span>'+name+'</span>','showCategory('+i+')','category c'+i)).join('')+'</div>'
 }
 function showCategory(c){
- page(btn('← Antrenmanlar','fitnessHome()')+'<h1>'+categories[c]+'</h1>'+programs[c].map((p,i)=>btn(p.name+'<small>'+p.note+'</small>','showProgram('+c+','+i+')','choice')).join(''))
+ page(btn('← Antrenmanlar','fitnessHome()')+'<h1>'+categories[c]+'</h1>'+programs[c].map((p,i)=>btn(row('<span aria-hidden="true" class="programPhoto cat'+c+'"></span>','<span class="grow">'+p.name+'<small>'+p.note+'</small></span>',glyph('next',18)),'showProgram('+c+','+i+')','choice')).join(''))
 }
 function showProgram(c,i){
  const p=programs[c][i],key=c+'-'+i
@@ -704,11 +850,11 @@ function myTraining(){
  day=null
  const dayButton=(d,i)=>{
   const active=s.run?.day===i,h=active?s.run:d.history[0]
-  return btn('<span class="badge '+(h?'hasData':'')+'">'+glyph(active?'chart':h?'done':'lift',20)+'</span><span class="grow"><strong>'+esc(d.name)+'</strong><small>'+(h?sessionSummary(h):d.moves.length+' hareket')+'</small>'+(active?'<small>Devam ediyor</small>':h?'<small>'+finishedLabel(h)+' · '+elapsedLabel(h)+'</small>':'')+'</span>'+glyph('next',18),'day='+i+';render()','dayLink')
+  return btn('<span class="badge '+(h?'hasData':'')+'">'+glyph('lift',22)+'</span><span class="grow"><strong>'+esc(d.name)+'</strong><small>'+(h?sessionSummary(h):d.moves.length+' hareket')+'</small>'+(active?'<small>Devam ediyor</small>':h?'<small>'+finishedLabel(h)+' · '+elapsedLabel(h)+'</small>':'')+'</span>'+glyph('next',18),'day='+i+';render()','dayLink')
  }
  const saved=(s.plans||[]).map((name,index)=>{
   const days=s.days.filter(d=>d.plan===index)
-  return '<section class="planBox"><div class="planCover"><div class="grow"><h2>'+esc(name)+'</h2><small>'+days.length+' gün · '+days.reduce((n,d)=>n+d.moves.length,0)+' hareket</small></div>'+deleteIcon(index,true)+'</div>'+dayList(index,dayButton)+btn('＋ Gün Ekle','newDay('+index+')','dayAdd')+'</section>'
+  return '<section class="planBox"><div class="planCover"><span class="badge">'+glyph('lift',24)+'</span><div class="grow"><h2>'+esc(name)+'</h2><small>'+days.length+' gün · '+days.reduce((n,d)=>n+d.moves.length,0)+' hareket</small></div>'+deleteIcon(index,true)+'</div>'+dayList(index,dayButton)+btn('＋ Gün Ekle','newDay('+index+')','dayAdd')+'</section>'
  }).join('')
  const single=dayList(null,dayButton)
  page('<div class="fitnessHome">'+btn('← Fitness','fitnessHome()')+'<h1>Antrenmanlarım</h1>'+(s.planDraft?btn('Taslağa Dön · '+esc(s.planDraft.name),'day=-1;render()','choice'):'')+(saved||single?saved+single:'<section><h2>Henüz Planın Yok</h2><p>İlk planını oluştur veya Fitness ekranından hazır bir program seç.</p></section>')+btn('＋ Antrenman Planı Oluştur','createPlan()','primary')+'</div>')
@@ -802,12 +948,13 @@ function training(){
  if(day===null)return fitnessHome()
  if(day===-1)return draftPage()
  const r=s.run,d=current(),active=r?.day===day
+ const startBelow=!r&&!d.template
  const controls=active?'<section class="watch"><em>Antrenman Süresi</em><div class="watchFace"><div id="clock" role="timer"></div><button id="restOpen" class="restOpen" aria-label="Set arası kronometresini aç" onclick="openRest()">⏱️</button></div>'+row(btn('Bitir','finish()','finish'),btn('İptal','cancelRun()'))+'</section>':
  r?btn('Aktif Antrenmana Dön','day=s.run.day;render()','primary'):
  d.moves.length?btn('▷ Başla','s.run={day,start:Date.now(),sets:[]};save()','primary'):'<p>Başlamak için ilk hareketini ekle.</p>'
  const moves=d.moves.map((m,j)=>'<section class="liftRow">'+row(exercisePhoto(exerciseId(m)),'<div class="grow">'+esc(m)+'<small>'+targetText(d,j)+'</small></div>',active?btn('＋ Set','addSet('+j+')'):'')+
  (active?r.sets.map((x,k)=>x.j===j?row(recordText(x),btn('Sil','s.run.sets.splice('+k+',1);save()')):'').join(''):'')+moveHistory(d,j)+'</section>').join('')
- page(btn('← Antrenmanlarım','myTraining()')+(d.plan!=null?'<p>'+esc(s.plans[d.plan])+'</p>':'')+'<h1>'+esc(d.name)+'</h1>'+controls+(active?'':sessionTimes(d.history))+moves+btn('＋ Hareket Ekle','newMove()'))
+ page(btn('← Antrenmanlarım','myTraining()')+(d.plan!=null?'<p>'+esc(s.plans[d.plan])+'</p>':'')+'<h1>'+esc(d.name)+'</h1>'+(startBelow?'':controls)+(active?'':sessionTimes(d.history))+moves+btn('＋ Hareket Ekle','newMove()')+(startBelow?controls:''))
  tick()
 }
 const exerciseNames=[
@@ -920,4 +1067,4 @@ function begin(button){
  setTimeout(()=>{render();app.animate?.([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260})},matchMedia('(prefers-reduced-motion: reduce)').matches?0:300)
 }
 welcome()
-</script><script src="food-entry.js?v=barcode4"></script></html>
+</script><script src="food-catalog.js?v=photos1"></script><script src="food-entry.js?v=catalog6"></script></html>

@@ -32,28 +32,33 @@ function saveEntry(i,data){
 function foodList(i){
  mealWindow('Besin Seç',
  '<input type="search" id="findFood" aria-label="Besin ara" placeholder="Besin ara">'+
- '<select aria-label="Besin grubu" id="foodGroup"><option value="">Tüm Besinler</option><option value="1">Et ve Tavuk</option><option value="2">Balık ve Deniz Ürünleri</option><option value="3">Baklagiller</option><option value="4">Tahıl, Makarna ve Pilav</option><option value="5">Sebzeler</option><option value="0">Diğer Besinler</option></select><div id="results"></div>','addFood('+i+')')
+ '<select aria-label="Besin grubu" id="foodGroup"><option value="">Tüm Besinler</option>'+extraOptions()+'<option value="6">Paketli Ürünler</option><option value="1">Et ve Tavuk</option><option value="2">Balık ve Deniz Ürünleri</option><option value="3">Baklagiller</option><option value="4">Tahıl, Makarna ve Pilav</option><option value="5">Sebzeler</option><option value="0">Diğer Besinler</option></select><div id="results"></div>','addFood('+i+')')
  const search=$('findFood'),group=$('foodGroup'),list=$('results')
  function refresh(){
   const terms=normalizeFood(search.value).split(/\s+/)
   const ids=foods.map((_,id)=>id).filter(id=>{
-   if(group.value!==''&&groups[id]!==+group.value)return false
-   let n=normalizeFood(foods[id][0])
+   if(group.value!==''&&!inFoodGroup(id,+group.value))return false
+   let n=normalizeFood(foods[id][0]+' '+(extraFoods[id]?.alias||''))
+   if(groups[id]===7)n+=' fastfood fast food'
+   if(n.includes('burger'))n+=' hamburger'
+   n+=' '+n.replaceAll(' ','')
    if(n.includes('(haslanmis)'))n+=' pismis'
    if(n.includes('(kuru)'))n+=' cig'
+   if(packs[id]&&pics[id]===5)n+=' meyveli'
    if(groups[id]===2)n+=' balik'
    return terms.every(t=>n.includes(t))
   })
   const rank=id=>!group.value&&!search.value&&[25,26,27].includes(id)?id:100+pics[id]
   ids.sort((a,b)=>rank(a)-rank(b))
-  list.innerHTML=ids.map(id=>'<button data-id="'+id+'">'+thumb(id)+'<span class="grow">'+esc(foods[id][0])+'<small>'+foods[id][1]+' kcal / 100 g</small></span>›</button>').join('')||'<p>Besin bulunamadı.</p>'
+  list.innerHTML=ids.map(id=>'<button data-id="'+id+'">'+thumb(id)+'<span class="grow">'+esc(foods[id][0])+'<small>'+foods[id][1]+' kcal / 100 '+foodBasis(id)+'</small></span>›</button>').join('')||'<p>Besin bulunamadı.</p>'
   list.scrollTop=0
  }
  search.oninput=group.onchange=refresh
  list.onclick=e=>{
   const b=e.target.closest('[data-id]')
   if(!b)return
-  const item={id:+b.dataset.id}
+  const id=+b.dataset.id,item={id}
+  item.basis=foodBasis(id)
   portionPage(i,item,()=>{foodList(i);$('findFood').value=search.value;$('foodGroup').value=group.value;$('findFood').oninput()})
  }
  refresh()
@@ -64,10 +69,11 @@ function portionShortcuts(item){
  return '<div class="packChoices">'+(net?chip('Tam Paket',net)+(net>=.02?chip('Yarım Paket',round(net*50)/100):''):'')+(serv&&serv!==net?chip('1 Porsiyon',serv):'')+'</div>'
 }
 function portionPage(i,item,back){
- const f=entryFood(item),id=item.id,pack=!!item.product,weight=pack?item.basis:'g'
+ const f=entryFood(item),id=item.id,pack=!!item.product,weight=item.basis||'g'
  mealWindow('Miktar',row(entryImage(item),'<div class="grow">'+esc(f[0])+'<small>'+fmt(f[1])+' kcal / 100 '+weight+'</small></div>')+
- '<form id="portionForm">'+(pack?portionShortcuts(item):'')+row(field(pack?'Tüketilen':'Miktar','q',pack?(item.net||item.serving||''):100,num(.01,5000,.01)),
- '<label style="flex:1.5">Birim<select name="unit"><option value="gram">'+(weight==='ml'?'Mililitre':'Gram')+'</option><option value="spoon">Yemek Kaşığı</option><option value="piece">Adet</option></select></label>')+
+ (extraFoods[id]?'<small>Yaklaşık değerler · 1 '+piece(id)[1]+' ≈ '+fmt(usualSize(id))+' '+weight+'</small>':'')+
+ '<form id="portionForm">'+(pack?portionShortcuts(item):'')+row(field(pack?'Tüketilen':'Miktar','q',pack?(item.net||item.serving||''):usualSize(id),num(.01,5000,.01)),
+ '<label style="flex:1.5">Birim<select name="unit"><option value="gram">'+(weight==='ml'?'Mililitre':'Gram')+'</option><option value="spoon">Yemek Kaşığı</option><option value="piece">'+(extraFoods[id]?'Adet · '+piece(id)[1]:'Adet')+'</option></select></label>')+
  '<label id="oneRow" hidden>1 '+(pack?'adet':piece(id)[1])+' kaç '+weight+'?<input required disabled name="pieceWeight" type="number" min="0.1" max="5000" step="0.1" value="'+(pack?'':piece(id)[0])+'"></label>'+
  (pack?'<label id="spoonRow" hidden>1 yemek kaşığı kaç '+weight+'?<input required disabled name="spoonWeight" type="number" min="0.1" max="5000" step="0.1" value="'+(weight==='ml'?15:'')+'"></label>':'')+
  '<small id="conversion"></small><div id="calc" aria-live="polite"></div>'+submit('Öğüne Ekle')+'</form>','void 0')
@@ -79,7 +85,7 @@ function portionPage(i,item,back){
   if(pack)spoonWeight.disabled=document.getElementById('spoonRow').hidden=!customSpoon
   w.disabled=$('oneRow').hidden=unit.value!=='piece'
   form.querySelectorAll('[data-grams]').forEach(button=>button.setAttribute('aria-pressed',String(unit.value==='gram'&&+q.value===+button.dataset.grams)))
-  $('conversion').textContent=!pack&&unit.value==='spoon'?'1 silme yemek kaşığı ≈ '+fmt(spoon[id])+' g':''
+  $('conversion').textContent=!pack&&unit.value==='spoon'?'1 silme yemek kaşığı ≈ '+fmt(spoon[id])+' '+weight:''
   if(customSpoon&&!spoonWeight.validity.valid){
    document.getElementById('calc').textContent='Bir kaşığın karşılığını gir.'
    return
@@ -89,7 +95,7 @@ function portionPage(i,item,back){
   return g
  }
  form.querySelectorAll('[data-grams]').forEach(button=>button.onclick=()=>{unit.value='gram';q.value=button.dataset.grams;update()})
- unit.onchange=()=>{q.value=unit.value==='gram'?(pack?item.net||item.serving||'':100):1;update()}
+ unit.onchange=()=>{q.value=unit.value==='gram'?(pack?item.net||item.serving||'':usualSize(id)):1;update()}
  form.oninput=update
  form.onsubmit=e=>{e.preventDefault();saveEntry(i,{...item,q:q.value,unit:unit.value,label:pack?'adet':piece(id)[1],g:update()})}
  update()

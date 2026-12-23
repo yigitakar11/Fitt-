@@ -1,0 +1,17 @@
+﻿0 https://www.migros.com.tr/pinar-protein-kakaolu-sut-500-ml-p-a8138a
+1 https://www.migros.com.tr/pinar-protein-kahveli-sut-500-ml-p-a81390
+2 https://www.migros.com.tr/pinar-protein-cilekli-sut-500-ml-p-a8138c
+3 https://www.migros.com.tr/pinar-protein-vanilya-aromali-sut-ml-p-a8138b
+4 https://www.migros.com.tr/activia-meyveli-yogurt-kayisi-keyfi-4x110-g-p-bee1ba
+5 https://www.migros.com.tr/activia-dogal-probiyotikli-orman-meyveli-yogurt-4x100-g-p-bee1bd
+6 https://www.migros.com.tr/activia-dogal-probiyotik-cilekli-yogurt-4-x-100-g-p-bee1bc
+7 https://www.migros.com.tr/activia-probiyotikprebiyotik-yogurt-kirmizi-meyveli-140-g-p-bec21f
+8 https://www.migros.com.tr/activia-probiyotik-kayisili-yogurt-125-g-p-bedd5e
+9 https://www.migros.com.tr/zuber-kakao-parcacikli-protein-bar-35g-p-6db5f8
+10 https://www.migros.com.tr/zuber-kakaolu-protein-bar-40-g-p-6b6d27
+11 https://www.migros.com.tr/zuber-bademli-glutensiz-protein-bar-40-g-p-6b6d25
+12 https://www.migros.com.tr/uniq2go-peanut-xxl-fistik-ezmeli-proteinli-bar-67-g-p-6ddce6
+13 https://www.migros.com.tr/uniq2go-power-protein-bar-50-g-p-6b4920
+14 https://www.migros.com.tr/uniq2go-crunchy-fistik-ezmeli-proteinli-bar-40-g-p-6ddce5
+15 https://www.migros.com.tr/uniq2go-choco-light-protein-bar-50-g-p-6b4921
+16 https://www.migros.com.tr/uniq2go-chocodark-findikli-ve-proteinli-bar-38-g-p-6ddce4
